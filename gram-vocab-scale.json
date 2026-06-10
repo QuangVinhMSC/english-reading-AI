@@ -1,0 +1,55 @@
+{
+  "levels": {
+    "lv1": "B1+",
+    "lv2": "B2-",
+    "lv3": "B2",
+    "lv4": "B2+",
+    "lv5": "C1"
+  },
+  "grammar": {
+    "lv1": { "A1-A2": 25, "B1": 45, "B2": 25, "C1": 5,  "C2": 0 },
+    "lv2": { "A1-A2": 20, "B1": 45, "B2": 30, "C1": 5,  "C2": 0 },
+    "lv3": { "A1-A2": 12, "B1": 30, "B2": 43, "C1": 15, "C2": 0 },
+    "lv4": { "A1-A2": 10, "B1": 25, "B2": 45, "C1": 20, "C2": 2 },
+    "lv5": { "A1-A2": 5,  "B1": 20, "B2": 40, "C1": 30, "C2": 5 }
+  },
+  "vocabulary": {
+    "lv1": { "A1-A2": 30, "B1": 40, "B2": 25, "C1": 5,  "C2": 0 },
+    "lv2": { "A1-A2": 20, "B1": 40, "B2": 30, "C1": 10, "C2": 0 },
+    "lv3": { "A1-A2": 18, "B1": 32, "B2": 33, "C1": 16, "C2": 1 },
+    "lv4": { "A1-A2": 15, "B1": 30, "B2": 35, "C1": 20, "C2": 1 },
+    "lv5": { "A1-A2": 5,  "B1": 15, "B2": 35, "C1": 35, "C2": 10 }
+  },
+  "reading_profile": {
+    "lv1": {
+      "conceptual_complexity": "low",
+      "inferential_load": "low",
+      "information_density": "low",
+      "argument_structure": "descriptive"
+    },
+    "lv2": {
+      "conceptual_complexity": "low-moderate",
+      "inferential_load": "low",
+      "information_density": "moderate",
+      "argument_structure": "descriptive-explanatory"
+    },
+    "lv3": {
+      "conceptual_complexity": "moderate",
+      "inferential_load": "moderate",
+      "information_density": "moderate",
+      "argument_structure": "cause-effect, comparison"
+    },
+    "lv4": {
+      "conceptual_complexity": "moderate-high",
+      "inferential_load": "moderate-high",
+      "information_density": "high",
+      "argument_structure": "cause-effect, comparison, implications"
+    },
+    "lv5": {
+      "conceptual_complexity": "high",
+      "inferential_load": "high",
+      "information_density": "high",
+      "argument_structure": "debate, counterargument, implications, unresolved issue"
+    }
+  }
+}

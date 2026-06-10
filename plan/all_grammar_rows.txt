@@ -1,0 +1,502 @@
+id    level  weight  category                            grammar
+-------------------------------------------------------------------------------------------------------------------
+1     A1     1       PP.I_am                             I am
+2     A1     1       PP.I_am_not                         I am not
+3     A1     1       PP.am_I                             Am I ...?
+4     A1     1       PP.am_I_not                         Am I not ...?
+5     A1     1       PP.you_are                          You are
+6     A1     1       PP.you_are_not                      You are not
+7     A1     1       PP.are_you                          Are you ...?
+8     A1     1       PP.aren't_you                       Aren't you ...?
+9     A1     1       PP.he.she_is                        he/she is
+10    A1     1       PP.he.she_is_not                    he/she is not
+11    A1     1       PP.is_he.she                        Is he/she ...?
+12    A1     1       PP.isn't_he.she                     Isn't he/she ...?
+13    A1     1       PP.we_are                           we are
+14    A1     1       PP.we_are_not                       we are not
+15    A1     1       PP.are_we                           Are we ...?
+16    A1     1       PP.aren't_we                        Aren't we ...?
+17    A1     1       PP.they_are                         they are
+18    A1     1       PP.they_are_not                     they are not
+19    A1     1       PP.are_they                         Are they ...?
+20    A1     1       PP.aren't_they                      Aren't they ...?
+21    A1     1       PGEN                                my/our/your/her/their (except for 'his' and 'its')
+22    A1     1       PPO                                 me/us/him/her/them (except for 'you' and 'it')
+23    A1     1       DT.this.that_is                     This/That is
+24    A1     1       DT.this.that_is_not                 This/That is not
+25    A1     1       DT.is_this.that                     Is this/that ...?
+26    A1     1       DT.isn't_this.that                  Isn't this/that ...?
+27    A1     1       DT.these.those_are                  These/Those are
+28    A1     1       DT.these.those_are_not              These/Those are not
+29    A1     1       DT.are_these.those                  Are these/those ...?
+30    A1     1       DT.aren't_these.those               Aren't these/those ...?
+31    A1     1       PP.it_is                            It is
+32    A1     1       PP.it_is_not                        It is not
+33    A1     1       PP.is_it                            Is it ...?
+34    A1     1       PP.isn't_it                         Isn't it ...?
+35    A1     1       DT.this.that_N                      This/That N
+36    A1     1       DT.these.those_N                    These/Those N
+37    A1     1       DT.a.an                             INDEFINITE ARTICLES
+38    A1     1       DT.the                              DEFINITE ARTICLES
+39    A1     1       DT.some.any                         DETERMINERS: some/any
+40    A2     1       DT.no                               DETERMINER: no
+41    A2     1       DT.another                          DETERMINER: another
+42    A2     1       QUANT.much                          much UNCOUNTABLE NOUN
+43    A2     1       QUANT.little                        little UNCOUNTABLE NOUN
+44    A2     1       QUANT.few                           few PLURAL NOUN
+45    A1     1       IN.PREP.GENERAL                     PREPOSITIONS
+46    A1     1       PPOS.mine.etc                       POSSESSIVE PRONOUNS (except for 'his' and 'its')
+47    A2     1       PREFL.oneself.etc                   REFLEXIVE PRONOUNS
+48    A1     1       PIND.nobody.anything.etc            INDEFINITE PRONOUNS
+49    A2     1       PIND.ones                           INDEFINITE PRONOUN/PROP-WORDS: ones (except for 'one')
+50    A2     1       PIND.none                           INDEFINITE PRONOUN: none
+51    B1     1       PREF.each_other                     RECIPROCAL PRONOUN: each other
+52    B2     1       PREF.one_another                    RECIPROCAL PRONOUN: one another
+53    C1     1       P.others                            PRONOUN: others (excluding 'the
+54    C1     1       P.the_other.others                  PRONOUNS: the other/others
+55    B1     1       NN.thing_JJ                         -thing ADJ
+56    A1     1       RB.FRQ                              ADVERBS OF FREQUENCY: always/usually/often/frequently/occasionally/sometimes/rarely
+57    A2     1       RB.INT                              ADVERBS: INTENSIFIERS: extremely/greatly/really/so/terribly/too/unbelievably/very
+58    A2     1       RB.ATT                              ADVERBS OF ATTITUDES: apparently/clearly/fortunately/frankly/unfortunately
+59    A1     1       RB.NEG                              ADVERBS OF NEGATION: never
+60    B2     1       RB.NEG.QU                           ADVERBS OF QUASI-NEGATION: hardly/little/scarcely/seldom
+61    B1     1       COMP.EQ.as_as                       COMPARISON OF EQUALITY: as ... as
+62    B1     1       COMP.EQ.not_as.so_as                COMPARISON OF EQUALITY: not as/so ... as
+63    A1     1       COMP.JJR.RBR.er                     COMPARATIVE OF SUPERIORITY: -er
+64    A2     1       COMP.JJR.RBR.more                   COMPARATIVE OF SUPERIORITY: more+ADJ/ADV
+65    A1     1       COMP.JJS.RBS.est                    SUPERLATIVE OF SUPERIORITY: -est
+66    A2     1       COMP.JJS.RBS.most                   SUPERLATIVE OF SUPERIORITY: most+ADJ/ADV
+67    A2     1       COMP.INFER                          COMPARATIVE/SUPERLATIVE OF INFERIORITY
+68    B1     1       RBDEG.enough                        ADJ/ADV enough (except for 'not enough')
+69    B1     1       RBDEG.too_to                        too ADJ/ADV to+INFINITIVE
+70    B1     1       RBDEG.so_JJ.RB_that                 so ADJ/ADV (that) CLAUSE
+71    B1     1       RBDEG.such_JJ                       such (a/an) ADJ NOUN
+72           1       RBDEG.so_JJ_a.an                    so ADJ a/an NOUN
+73           1       RBDEG.too_JJ_a.an                   too ADJ a/an NOUN
+74    B1     1       COMP.and                            COMPARATIVE and COMPARATIVE (the same adjective)
+75    B2     1       COMP.the_the                        the COMPARATIVE (...), the COMPARATIVE
+76    B1     1       COMP.even_JJR.RBR                   INTENSIFIED COMPARATIVES: a lot/by far/even/far/much/still
+77    B2     1       COMP.by_far_JJS.RBS                 INTENSIFIED SUPERLATIVES: by far/far/far and away/much
+78    B1     1       V.INT.do_does                       do/does DO
+79    C1     1       V.INT.did                           did DO
+80    A2     1       PHV.V_PART                          PHRASAL VERBS (V+PARTICLE)
+81    A2     1       PHV.V_NP_PART                       PHRASAL VERBS (V+NP+PARTICLE)
+82    B2     1       PHV.V_PART_PREP                     PHRASAL VERBS (V+PARTICLE+PREP+NP)
+83    A1     1       TA.PRESENT.be.AFF                   TENSE/ASPECT: PRESENT (BE)
+84    A1     1       TA.PRESENT.be.NEG                   TENSE/ASPECT: PRESENT (BE)
+85    A1     1       TA.PRESENT.be.INT.AFF               TENSE/ASPECT: PRESENT (BE)
+86    A1     1       TA.PRESENT.be.INT.NEG               TENSE/ASPECT: PRESENT (BE)
+87    A1     1       TA.PRESENT.do.AFF                   TENSE/ASPECT: PRESENT (lexical verbs)
+88    A1     1       TA.PRESENT.do.NEG                   TENSE/ASPECT: PRESENT (lexical verbs)
+89    A1     1       TA.PRESENT.do.INT.AFF               TENSE/ASPECT: PRESENT (lexicalverbs)
+90    A1     1       TA.PRESENT.do.INT.NEG               TENSE/ASPECT: PRESENT (lexical verbs)
+91    A1     1       TA.PRESENT.does.AFF                 TENSE/ASPECT: PRESENT (lexical verbs; third person & singular)
+92    A1     1       TA.PRESENT.does.NEG                 TENSE/ASPECT: PRESENT (lexical verbs; third person & singular)
+93    A1     1       TA.PRESENT.does.INT.AFF             TENSE/ASPECT: PRESENT (lexical verbs; third person & singular)
+94    A1     1       TA.PRESENT.does.INT.NEG             TENSE/ASPECT: PRESENT (lexical verbs; third person & singular)
+95    A1     1       TA.PRPRG.AFF                        TENSE/ASPECT: PRESENT PROGRESSIVE
+96    A1     1       TA.PRPRG.NEG                        TENSE/ASPECT: PRESENT PROGRESSIVE
+97    A1     1       TA.PRPRG.INT.AFF                    TENSE/ASPECT: PRESENT PROGRESSIVE
+98    A1     1       TA.PRPRG.INT.NEG                    TENSE/ASPECT: PRESENT PROGRESSIVE
+99    A2     1       TA.PRPF.AFF                         TENSE/ASPECT: PRESENT PERFECT
+100   A2     1       TA.PRPF.NEG                         TENSE/ASPECT: PRESENT PERFECT
+101   A2     1       TA.PRPF.INT.AFF                     TENSE/ASPECT: PRESENT PERFECT
+102   A2     1       TA.PRPF.INT.NEG                     TENSE/ASPECT: PRESENT PERFECT
+103   B1     1       TA.PRPFPRG.AFF                      TENSE/ASPECT: PRESENT PERFECT PROGRESSIVE
+104   B1     1       TA.PRPFPRG.NEG                      TENSE/ASPECT: PRESENT PERFECT PROGRESSIVE
+105   B1     1       TA.PRPFPRG.INT.AFF                  TENSE/ASPECT: PRESENT PERFECT PROGRESSIVE
+106   B1     1       TA.PRPFPRG.INT.NEG                  TENSE/ASPECT: PRESENT PERFECT PROGRESSIVE
+107   A1     1       TA.PAST.be.AFF                      TENSE/ASPECT: PAST (BE)
+108   A1     1       TA.PAST.be.NEG                      TENSE/ASPECT: PAST (BE)
+109   A1     1       TA.PAST.be.INT.AFF                  TENSE/ASPECT: PAST (BE)
+110   A1     1       TA.PAST.be.INT.NEG                  TENSE/ASPECT: PAST (BE)
+111   A1     1       TA.PAST.do.AFF                      TENSE/ASPECT: PRESENT (lexical verbs)
+112   A1     1       TA.PAST.do.NEG                      TENSE/ASPECT: PRESENT (lexical verbs)
+113   A1     1       TA.PAST.do.INT.AFF                  TENSE/ASPECT: PRESENT (lexical verbs)
+114   A1     1       TA.PAST.do.INT.NEG                  TENSE/ASPECT: PRESENT (lexical verbs)
+115   A2     1       TA.PASTPRG.AFF                      TENSE/ASPECT: PAST PROGRESSIVE
+116   A2     1       TA.PASTPRG.NEG                      TENSE/ASPECT: PAST PROGRESSIVE
+117   A2     1       TA.PASTPRG.INT.AFF                  TENSE/ASPECT: PAST PROGRESSIVE
+118   A2     1       TA.PASTPRG.INT.NEG                  TENSE/ASPECT: PAST PROGRESSIVE
+119   B1     1       TA.PASTPF.AFF                       TENSE/ASPECT: PAST PERFECT
+120   B1     1       TA.PASTPF.NEG                       TENSE/ASPECT: PAST PERFECT
+121   B1     1       TA.PASTPF.INT.AFF                   TENSE/ASPECT: PAST PERFECT
+122   B1     1       TA.PASTPF.INT.NEG                   TENSE/ASPECT: PAST PERFECT
+123   B2     1       TA.PASTPFPRG.AFF                    TENSE/ASPECT: PAST PERFECT PROGRESSIVE
+124   B2     1       TA.PASTPFPRG.NEG                    TENSE/ASPECT: PAST PERFECT PROGRESSIVE
+125   B2     1       TA.PASTPFPRG.INT.AFF                TENSE/ASPECT: PAST PERFECT PROGRESSIVE
+126   B2     1       TA.PASTPFPRG.INT.NEG                TENSE/ASPECT: PAST PERFECT PROGRESSIVE
+127   A1     1       TA.FUT.AFF                          TENSE/ASPECT: FUTURE
+128   A1     1       TA.FUT.NEG                          TENSE/ASPECT: FUTURE
+129   A1     1       TA.FUT.INT.AFF                      TENSE/ASPECT: FUTURE
+130   A1     1       TA.FUT.INT.NEG                      TENSE/ASPECT: FUTURE
+131   B1     1       TA.FUTPRG.AFF                       TENSE/ASPECT: FUTURE
+132   B1     1       TA.FUTPRG.NEG                       TENSE/ASPECT: FUTURE
+133   B1     1       TA.FUTPRG.INT.AFF                   TENSE/ASPECT: FUTURE PROGRESSIVE
+134   B1     1       TA.FUTPRG.INT.NEG                   TENSE/ASPECT: FUTURE PROGRESSIVE
+135   B2     1       TA.FUTPF.AFF                        TENSE/ASPECT: FUTURE PERFECT
+136   B2     1       TA.FUTPF.NEG                        TENSE/ASPECT: FUTURE PERFECT
+137   B2     1       TA.FUTPF.INT.AFF                    TENSE/ASPECT: FUTURE PERFECT
+138   B2     1       TA.FUTPF.INT.NEG                    TENSE/ASPECT: FUTURE PERFECT
+139   B2     1       TA.FUTPFPRG.AFF                     TENSE/ASPECT: FUTURE PERFECT PROGRESSIVE
+140   B2     1       TA.FUTPFPRG.NEG                     TENSE/ASPECT: FUTURE PERFECT PROGRESSIVE
+141   B2     1       TA.FUTPFPRG.INT.AFF                 TENSE/ASPECT: FUTURE PERFECT PROGRESSIVE
+142   B2     1       TA.FUTPFPRG.INT.NEG                 TENSE/ASPECT: FUTURE PERFECT PROGRESSIVE
+143   A2     1       PASS.PRESENT                        PASSIVE: PRESENT
+144   B1     1       PASS.PRESENT.NEG                    PASSIVE: PRESENT
+145   A2     1       PASS.PRESENT.INT.AFF                PASSIVE: PRESENT
+146   A2     1       PASS.PRESENT.INT.NEG                PASSIVE: PRESENT
+147   B2     1       PASS.PRSPRG.AFF                     PASSIVE: PRESENT PROGRESSIVE
+148   B2     1       PASS.PRSPRG.NEG                     PASSIVE: PRESENT PROGRESSIVE
+149   B2     1       PASS.PRSPRG.INT.AFF                 PASSIVE: PRESENT PROGRESSIVE
+150   B2     1       PASS.PRSPRG.INT.NEG                 PASSIVE: PRESENT PROGRESSIVE
+151   B2     1       PASS.PRSPF.AFF                      PASSIVE: PRESENT PERFECT
+152   B2     1       PASS.PRSPF.NEG                      PASSIVE: PRESENT PERFECT
+153   B2     1       PASS.PRSPF.INT.AFF                  PASSIVE: PRESENT PERFECT
+154   B2     1       PASS.PRSPF.INT.NEG                  PASSIVE: PRESENT PERFECT
+155   B1     1       PASS.PAST.AFF                       PASSIVE: PAST
+156   B1     1       PASS.PAST.NEG                       PASSIVE: PAST
+157   B1     1       PASS.PAST.INT.AFF                   PASSIVE: PAST
+158   B1     1       PASS.PAST.INT.NEG                   PASSIVE: PAST
+159   B2     1       PASS.PASTPRG.AFF                    PASSIVE: PAST PROGRESSIVE
+160   B2     1       PASS.PASTPRG.NEG                    PASSIVE: PAST PROGRESSIVE
+161   B2     1       PASS.PASTPRG.INT.AFF                PASSIVE: PAST PROGRESSIVE
+162   B2     1       PASS.PASTPRG.INT.NEG                PASSIVE: PAST PROGRESSIVE
+163   B2     1       PASS.PASTPF.AFF                     PASSIVE: PAST PERFECT
+164   B2     1       PASS.PASTPF.NEG                     PASSIVE: PAST PERFECT
+165   B2     1       PASS.PASTPF.INT.AFF                 PASSIVE: PAST PERFECT
+166   B2     1       PASS.PASTPF.INT.NEG                 PASSIVE: PAST PERFECT
+167   C1     1       PASS.FUT.AFF                        PASSIVE: FUTURE
+168   C1     1       PASS.FUT.NEG                        PASSIVE: FUTURE
+169   C1     1       PASS.FUT.INT.AFF                    PASSIVE: FUTURE
+170   C1     1       PASS.FUT.INT.NEG                    PASSIVE: FUTURE
+171   C1     1       PASS.FUTPRG.AFF                     PASSIVE: FUTURE PROGRESSIVE
+172   C1     1       PASS.FUTPRG.NEG                     PASSIVE: FUTURE PROGRESSIVE
+173   C1     1       PASS.FUTPRG.INT.AFF                 PASSIVE: FUTURE PROGRESSIVE
+174   C1     1       PASS.FUTPRG.INT.NEG                 PASSIVE: FUTURE PROGRESSIVE
+175   C1     1       PASS.FUTPF.AFF                      PASSIVE: FUTURE PERFECT
+176   C1     1       PASS.FUTPF.NEG                      PASSIVE: FUTURE PERFECT
+177   C1     1       PASS.FUTPF.INT.AFF                  PASSIVE: FUTURE PERFECT
+178   C1     1       PASS.FUTPF.INT.NEG                  PASSIVE: FUTURE PERFECT
+179   C1     1       PASS.MD.AFF                         PASSIVE: AUX
+180   C1     1       PASS.MD.NEG                         PASSIVE: AUX
+181   C1     1       PASS.MD.INT.AFF                     PASSIVE: AUX
+182   C1     1       PASS.MD.INT.NEG                     PASSIVE: AUX
+183          1       PASS.MDPRG.AFF                      PASSIVE: AUX+PROGRESSIVE
+184          1       PASS.MDPRG.NEG                      PASSIVE: AUX+PROGRESSIVE
+185          1       PASS.MDPRG.INT.AFF                  PASSIVE: AUX+PROGRESSIVE
+186          1       PASS.MDPRG.INT.NEG                  PASSIVE: AUX+PROGRESSIVE
+187   B2     1       PASS.MDPF.AFF                       PASSIVE: AUX+PERFECT
+188   B2     1       PASS.MDPF.NEG                       PASSIVE: AUX+PERFECT
+189   B2     1       PASS.MDPF.INT.AFF                   PASSIVE: AUX+PERFECT
+190   B2     1       PASS.MDPF.INT.NEG                   PASSIVE: AUX+PERFECT
+191   B1     1       PASS.IO.AFF                         PASSIVE: INDIRECT OBJECTS OF GIVE/PASS/SEND/SHOW/TEACH/TELL AS SUBJECTS
+192   B1     1       PASS.IO.NEG                         PASSIVE: INDIRECT OBJECTS OF GIVE/PASS/SEND/SHOW/TEACH/TELL AS SUBJECTS
+193   B1     1       PASS.IO.INT.AFF                     PASSIVE: INDIRECT OBJECTS OF GIVE/PASS/SEND/SHOW/TEACH/TELL AS SUBJECTS
+194   B1     1       PASS.IO.INT.NEG                     PASSIVE: INDIRECT OBJECTS OF GIVE/PASS/SEND/SHOW/TEACH/TELL AS SUBJECTS
+195   B2     1       PASS.DO.AFF                         PASSIVE: DIRECT OBJECTS OF GIVE/PASS/SEND/SHOW/TEACH/TELL AS SUBJECTS
+196   B2     1       PASS.DO.NEG                         PASSIVE: DIRECT OBJECTS OF GIVE/PASS/SEND/SHOW/TEACH/TELL AS SUBJECTS
+197   B2     1       PASS.DO.INT.AFF                     PASSIVE: DIRECT OBJECTS OF GIVE/PASS/SEND/SHOW/TEACH/TELL AS SUBJECTS
+198   B2     1       PASS.DO.INT.NEG                     PASSIVE: DIRECT OBJECTS OF GIVE/PASS/SEND/SHOW/TEACH/TELL AS SUBJECTS
+199   B1     1       PASS.get_VN                         GET+PAST PARTICIPLE
+200   A2     1       TO.to_do                            TO-INFINITIVE: to DO (not preceded by 'not')
+201   B1     1       TO.not_to_do                        TO-INFINITIVE: not to DO
+202   C1     1       TO.to_have_done                     TO-INFINITIVE: to have DONE
+203   B1     1       TO.to_be_done                       TO-INFINITIVE: to be DONE
+204          1       TO.to_have_been_done                TO-INFINITIVE: to have been DONE
+205   B2     1       TO.for_NP_to_do                     TO-INFINITIVE: WITH NOTIONAL SUBJECT
+206          1       TO.thing_to_do                      -thing to DO
+207   A2     1       TO.in_order_to_do                   in order to DO
+208          1       TO.in_order_not_to_do               in order not to DO
+209   C2     1       TO.so_as_to_do                      so as to DO
+210          1       TO.so_as_not_to_do                  so as not to DO
+211   B1     1       TO.be_to_do                         BE to DO
+212   B1     1       TO.be_not_to_do                     BE not to DO
+213   B2     1       TO.be_about_to_do                   BE about to DO
+214   B2     1       TO.be_not_about_to_do               BE not about to DO
+215   A2     1       TO.VV_to_do                         VERB to DO
+216   A1     1       TO.VV_not_to_do                     VERB not to DO
+217   B1     1       TO.VV_NP_to_do                      VERB OBJECT to DO
+218          1       TO.VV_NP_not_to_do                  VERB OBJECT not to DO
+219   A2     1       VG                                  V-ING (not preceded by 'not')
+220   B2     1       VG.not_VG                           not+V-ING
+221   B2     1       VG.having_VN                        having+PAST PARTICIPLE
+222   B2     1       VG.being_VN                         being+PAST PARTICIPLE
+223   C2     1       VG.having_been_VN                   having been+PAST PARTICIPLE
+224   A2     1       VG.PREP_VG                          PREP+V-ING
+225   B2     1       VG.PGEN_VG                          V-ING: WITH NOTIONAL SUBJECT (expressed as possessive pronouns)
+226   A1     1       VG.VV_VG                            VERB V-ING
+227   B2     1       VG.VV_not_VG                        VERB not V-ING
+228   B2     1       VG.VV_NP_VG                         VERB OBJECT V-ING
+229   B2     1       VG.VV_NP_not_VG                     VERB OBJECT not V-ING
+230          1       IMP.be.AFF                          IMPERATIVE (BE)
+231          1       IMP.be.NEG                          IMPERATIVE (BE)
+232   A1     1       IMP.V.AFF                           IMPERATIVE: AFFIRMATIVE (lexical verbs)
+233   A1     1       IMP.V.NEG                           IMPERATIVE: AFFIRMATIVE (lexical verbs)
+234   B1     1       IMP.do_V                            Do+IMPERATIVE
+235   A2     1       IMP.please_V.AFF                    Please+INFINITIVE
+236   A2     1       IMP.please_V.NEG                    Please+don't/never+INFINITIVE
+237   A2     1       IMP.let's_V.AFF                     let's (not followed by 'not')
+238   B2     1       IMP.let's_V.NEG                     let's not
+239   A2     1       MD.be_able_to.AFF                   MODAL/AUX: be able to
+240   A2     1       MD.be_able_to.NEG                   MODAL/AUX: be able to
+241   A2     1       MD.be_able_to.INT.AFF               MODAL/AUX: be able to
+242   A2     1       MD.be_able_to.INT.NEG               MODAL/AUX: be able to
+243   A1     1       MD.be_going_to.AFF                  MODAL/AUX: be going to
+244   A1     1       MD.be_going_to.NEG                  MODAL/AUX: be going to
+245   A1     1       MD.be_going_to.INT.AFF              MODAL/AUX: be going to
+246   A1     1       MD.be_going_to.INT.NEG              MODAL/AUX: be going to
+247   A1     1       MD.can.AFF                          MODAL/AUX: can
+248   A1     1       MD.can.NEG                          MODAL/AUX: can
+249   A1     1       MD.can.INT.AFF                      MODAL/AUX: can
+250   A1     1       MD.can.INT.NEG                      MODAL/AUX: can
+251   A2     1       MD.could.AFF                        MODAL/AUX: could
+252   A2     1       MD.could.NEG                        MODAL/AUX: could
+253   A2     1       MD.could.INT.AFF                    MODAL/AUX: could
+254   A2     1       MD.could.INT.NEG                    MODAL/AUX: could
+255   B2     1       MD.dare.AFF                         MODAL/AUX: dare (to)
+256   B2     1       MD.dare.NEG                         MODAL/AUX: dare (to)
+257   C1     1       MD.dare.INT.AFF                     MODAL/AUX: dare (to)
+258   C1     1       MD.dare.INT.NEG                     MODAL/AUX: dare (to)
+259   B2     1       MD.had_better.AFF                   MODAL/AUX: had better
+260   B2     1       MD.had_better.NEG                   MODAL/AUX: had better
+261   A2     1       MD.have_to.AFF                      MODAL/AUX: have to
+262   A2     1       MD.have_to.NEG                      MODAL/AUX: have to
+263   A2     1       MD.have_to.INT.AFF                  MODAL/AUX: have to
+264   A2     1       MD.have_to.INT.NEG                  MODAL/AUX: have to
+265   A2     1       MD.have_got_to.AFF                  MODAL/AUX: (have) got to
+266   A2     1       MD.have_got_to.NEG                  MODAL/AUX: have got to
+267   A2     1       MD.have_got_to.INT.AFF              MODAL/AUX: have got to
+268   A2     1       MD.have_got_to.INT.NEG              MODAL/AUX: have got to
+269   A2     1       MD.may.AFF                          MODAL/AUX: may
+270   A2     1       MD.may.NEG                          MODAL/AUX: may
+271   A2     1       MD.may.INT.AFF                      MODAL/AUX: may
+272   A2     1       MD.may.INT.NEG                      MODAL/AUX: may
+273   C2     1       MD.may_as_well.AFF                  MODAL/AUX: may as well
+274   C2     1       MD.may_as_well.NEG                  MODAL/AUX: may as well
+275   C2     1       MD.may_as_well.INT.AFF              MODAL/AUX: may as well
+276   C2     1       MD.may_as_well.INT.NEG              MODAL/AUX: may as well
+277   C1     1       MD.may_well.AFF                     MODAL/AUX: may well
+278   C1     1       MD.may_well.NEG                     MODAL/AUX: may well
+279   C1     1       MD.may_well.INT.AFF                 MODAL/AUX: may well
+280   C1     1       MD.may_well.INT.NEG                 MODAL/AUX: may well
+281   A2     1       MD.might.AFF                        MODAL/AUX: might
+282   B1     1       MD.might.NEG                        MODAL/AUX: might
+283   C1     1       MD.might.INT.AFF                    MODAL/AUX: might
+284   A2     1       MD.might.INT.NEG                    MODAL/AUX: might
+285   C2     1       MD.might_as_well.AFF                MODAL/AUX: might as well
+286   N/A    1       MD.might_as_well.NEG                MODAL/AUX: might as well
+287   N/A    1       MD.might_as_well.INT.AFF            MODAL/AUX: might as well
+288   N/A    1       MD.might_as_well.INT.NEG            MODAL/AUX: might as well
+289   N/A    1       MD.might_well.AFF                   MODAL/AUX: might well
+290   N/A    1       MD.might_well.NEG                   MODAL/AUX: might well
+291   N/A    1       MD.might_well.INT.AFF               MODAL/AUX: might well
+292   N/A    1       MD.might_well.INT.NEG               MODAL/AUX: might well
+293   A2     1       MD.must.AFF                         MODAL/AUX: must
+294   A2     1       MD.must.NEG                         MODAL/AUX: must
+295   B2     1       MD.must.INT.AFF                     MODAL/AUX: must
+296   A2     1       MD.must.INT.NEG                     MODAL/AUX: must
+297   A2     1       MD.need.AFF                         MODAL/AUX: need (to)
+298   B2     1       MD.need.NEG                         MODAL/AUX: need (to)
+299   C2     1       MD.need.INT.AFF                     MODAL/AUX: need (to)
+300   B1     1       MD.need.INT.NEG                     MODAL/AUX: need (to)
+301   B1     1       MD.ought_to.AFF                     MODAL/AUX: ought to
+302   B1     1       MD.ought_to.NEG                     MODAL/AUX: ought to
+303   B1     1       MD.ought_to.INT.AFF                 MODAL/AUX: ought to
+304   B1     1       MD.ought_to.INT.NEG                 MODAL/AUX: ought to
+305   A2     1       MD.shall.AFF                        MODAL/AUX: shall
+306   C1     1       MD.shall.NEG                        MODAL/AUX: shall
+307   A2     1       MD.shall.INT                        MODAL/AUX: shall
+308   A2     1       MD.shall.NEG.INT                    MODAL/AUX: shall
+309   A2     1       MD.should.AFF                       MODAL/AUX: should
+310   A2     1       MD.should.NEG                       MODAL/AUX: should
+311   A2     1       MD.should.INT.AFF                   MODAL/AUX: should
+312   A2     1       MD.should.INT.NEG                   MODAL/AUX: should
+313   A2     1       MD.used_to.AFF                      MODAL/AUX: used to
+314   A2     1       MD.used_to.NEG                      MODAL/AUX: used to
+315   A2     1       MD.used_to.INT.AFF                  MODAL/AUX: used to
+316   A2     1       MD.used_to.INT.NEG                  MODAL/AUX: used to
+317   A2     1       MD.will.AFF                         MODAL/AUX: will
+318   A2     1       MD.will.NEG                         MODAL/AUX: will
+319   A2     1       MD.will.INT.AFF                     MODAL/AUX: will
+320   A2     1       MD.will.INT.NEG                     MODAL/AUX: will
+321   B1     1       MD.would.AFF                        MODAL/AUX: would
+322   B1     1       MD.would.NEG                        MODAL/AUX: would
+323   B1     1       MD.would.INT.AFF                    MODAL/AUX: would
+324   B1     1       MD.would.INT.NEG                    MODAL/AUX: would
+325   A2     1       MD.would_rather.AFF                 MODAL/AUX: would rather
+326   A2     1       MD.would_rather.NEG                 MODAL/AUX: would rather
+327   A2     1       MD.would_rather.INT.AFF             MODAL/AUX: would rather
+328   A2     1       MD.would_rather.INT.NEG             MODAL/AUX: would rather
+329   B2     1       MD.MD_PRG.AFF                       AUX+PROGRESSIVE
+330   B2     1       MD.MD_PRG.NEG                       AUX+PROGRESSIVE
+331   B2     1       MD.MD_PRG.INT.AFF                   AUX+PROGRESSIVE
+332   B2     1       MD.MD_PRG.INT.NEG                   AUX+PROGRESSIVE
+333   B1     1       MD.MD_PF.AFF                        AUX+PERFECT
+334   B1     1       MD.MD_PF.NEG                        AUX+PERFECT
+335   B1     1       MD.MD_PF.INT.AFF                    AUX+PERFECT
+336   B1     1       MD.MD_PF.INT.NEG                    AUX+PERFECT
+337   A1     1       EX.there.AFF                        there+be
+338   A1     1       EX.there.NEG                        there+be
+339   A1     1       EX.there.INT.AFF                    there+be
+340   A1     1       EX.there.INT.NEG                    there+be
+341   B2     1       EX.there.PF.AFF                     there+have/has+been
+342   B2     1       EX.there.PF.NEG                     there+have/has+been
+343   B2     1       EX.there.PF.INT.AFF                 there+have/has+been
+344   B2     1       EX.there.PF.INT.NEG                 there+have/has+been
+345   B1     1       EX.there.MD.AFF                     there+AUX+be
+346   B1     1       EX.there.MD.NEG                     there+AUX+be
+347   B1     1       EX.there.MD.INT.AFF                 there+AUX+be
+348   B1     1       EX.there.MD.INT.NEG                 there+AUX+be
+349   B1     1       EX.here.AFF                         here is/are
+350   A1     1       CC                                  COORDINATING CONJUNCTIONS
+351   B2     1       CL.that.APP                         the fact(s) that+CLAUSE
+352   A2     1       CL.that.OBJ                         V+that+CLAUSE
+353   A2     1       CL.WH.OBJ                           know/wonder+WH-(CLAUSE) (except for 'whether')
+354   B1     1       CL.WH.whether                       whether
+355   A2     1       CL.when                             ADVERBIAL CLAUSE: when
+356   A2     1       CL.if                               ADVERBIAL CLAUSE: if
+357   B2     1       CL.as                               ADVERBIAL CLAUSE: as
+358   B2     1       CL.as_soon_as                       ADVERBIAL CLAUSE: as soon as
+359   C1     1       CL.by_the_time                      ADVERBIAL CLAUSE: by the time
+360   B1     1       CL.so_that                          ADVERBIAL CLAUSE: so that
+361   B2     1       CL_after.etc                        SUBORDINATE CLAUSE: after/albeit/although/because/before/despite/except/for/lest/like/once/since/so/than/though/till/unless/until/where/whereas/wheresoever/whether/while/whilst tagged as IN
+362   A2     1       CL.that.OMIT                        hope/know/think+CLAUSE (without 'that')
+363   B1     1       PP.it_to_do.AFF                     it+BE(+ADV)+ADJ(+for+NP)+to+INFINITIVE
+364   B1     1       PP.it_to_do.NEG                     it+BE(+ADV)+ADJ(+for+NP)+to+INFINITIVE
+365   B1     1       PP.it_to_do.INT.AFF                 it+BE(+ADV)+ADJ(+for+NP)+to+INFINITIVE
+366   B1     1       PP.it_to_do.INT.NEG                 it+BE(+ADV)+ADJ(+for+NP)+to+INFINITIVE
+367   B2     1       PP.it_to_do.OBJ                     V+it+ADJ(+for+NP)+to+INFINITIVE
+368   B2     1       PP.it_that.AFF                      it+BE(+ADV)+ADJ+that+CLAUSE
+369   B2     1       PP.it_that.NEG                      it+BE(+ADV)+ADJ+that+CLAUSE
+370   B2     1       PP.it_that.INT.AFF                  it+BE(+ADV)+ADJ+that+CLAUSE
+371   B2     1       PP.it_that.INT.NEG                  it+BE(+ADV)+ADJ+that+CLAUSE
+372          1       PP.V_it_that                        V+it+ADJ(+for+NP)+that+CLAUSE
+373   B2     1       TO.WH_to_do                         WH-+to+INFINITIVE
+374   C1     1       VG.VG_N                             PREMODIFYING PRESENT PARTICIPLE
+375   B2     1       VG.N_VG                             POSTMODIFYING PRESENT
+376   A1     1       VN.VN_N                             PREMODIFYING PAST PARTICIPLE
+377   B2     1       VN.N_VN                             POSTMODIFYING PAST PARTICIPLE
+378   B2     1       PREL.who                            NOMINATIVE RELATIVE PRONOUN: who
+379   B2     1       PREL.which                          NOMINATIVE RELATIVE PRONOUN: which
+380   B2     1       PREL.that                           NOMINATIVE RELATIVE PRONOUN:
+381   B2     1       PRELO.who                           ACCUSATIVE RELATIVE PRONOUN: who
+382   B2     1       PRELO.whom                          ACCUSATIVE RELATIVE PRONOUN: whom
+383   B2     1       PRELO.which                         ACCUSATIVE RELATIVE PRONOUN: which
+384   B2     1       PRELO.that                          ACCUSATIVE RELATIVE PRONOUN: that
+385   B2     1       PRELO.OMIT                          ELLIPTICAL ACCUSATIVE RELATIVE PRONOUN
+386   B2     1       PRELGEN                             GENITIVE RELATIVE PRONOUN
+387   B2     1       PREL.NR                             RELATIVE PRONOUN: NONRESTRICTIVE
+388   B2     1       PREL.as                             PSEUDO RELATIVE PRONOUN: as
+389   A2     1       PREL.what                           COMPOUND RELATIVE PRONOUN:
+390   B2     1       PREL.PREP_PREL                      PREP+RELATIVE PRONOUN
+391   B1     1       RBREL                               RELATIVE ADVERB: WITH
+392   B1     1       RBREL.NOANT                         RELATIVE ADVERB: WITHOUT ANTECEDENT
+393   B1     1       RBREL.NR                            RELATIVE ADVERB: NONRESTRICTIVE
+394   C1     1       WH.-ever                            WH-EVER
+395   A2     1       PREP.STRAND                         PREPOSITION STRANDING
+396   B1     1       EXCL.how_JJ.RB                      EXCLAMATION: How ADJ/ADV ...!
+397          1       EXCL.how                            EXCLAMATION: How ...!
+398   A2     1       EXCL.what                           EXCLAMATION: What ...!
+399   B1     1       TAG.AFF                             TAG QUESTION: FOLLOWING AFFIRMATIVE SENTENCE
+400   B1     1       TAG.NEG                             TAG QUESTION: FOLLOWING NEGATIVE SENTENCE
+401   B1     1       VP.SV.AFF                           SENTENCE PATTERN: SUBJECT+V
+402   A1     1       VP.SV.NEG                           SENTENCE PATTERN: SUBJECT+V
+403   A1     1       VP.SV.INT.AFF                       SENTENCE PATTERN: SUBJECT+V
+404   B1     1       VP.SV.INT.NEG                       SENTENCE PATTERN: SUBJECT+V
+405   A2     1       VP.SVC.AFF                          SENTENCE PATTERN: SUBJECT+BECOME/FEEL/GO/LOOK/SEEM/SOUND+COMPLEMENT (ADJ)
+406   A2     1       VP.SVC.NEG                          SENTENCE PATTERN: SUBJECT+BECOME/FEEL/GO/LOOK/SEEM/SOUND+COMPLEMENT (ADJ)
+407   A2     1       VP.SVC.INT.AFF                      SENTENCE PATTERN: SUBJECT+BECOME/FEEL/GO/LOOK/SEEM/SOUND+COMPLEMENT (ADJ)
+408   A2     1       VP.SVC.INT.NEG                      SENTENCE PATTERN: SUBJECT+BECOME/FEEL/GO/LOOK/SEEM/SOUND+COMPLEMENT (ADJ)
+409   A1     1       VP.SVO.AFF                          SENTENCE PATTERN: SUBJECT+V+OBJECT
+410   A1     1       VP.SVO.NEG                          SENTENCE PATTERN: SUBJECT+V+OBJECT
+411   A1     1       VP.SVO.INT.AFF                      SENTENCE PATTERN: SUBJECT+V+OBJECT
+412   A1     1       VP.SVO.INT.NEG                      SENTENCE PATTERN: SUBJECT+V+OBJECT
+413   A2     1       VP.SVOO.AFF                         SENTENCE PATTERN: SUBJECT+GIVE/PASS/SEND/SHOW/TEACH/TELL+INDIRECT OBJECT+DIRECT OBJECT
+414   A2     1       VP.SVOO.NEG                         SENTENCE PATTERN: SUBJECT+GIVE/PASS/SEND/SHOW/TEACH/TELL+INDIRECT OBJECT+DIRECT OBJECT
+415   A2     1       VP.SVOO.INT.AFF                     SENTENCE PATTERN: SUBJECT+GIVE/PASS/SEND/SHOW/TEACH/TELL+INDIRECT OBJECT+DIRECT OBJECT
+416   A2     1       VP.SVOO.INT.NEG                     SENTENCE PATTERN: SUBJECT+GIVE/PASS/SEND/SHOW/TEACH/TELL+INDIRECT OBJECT+DIRECT OBJECT
+417   B1     1       VP.SVOtoO.AFF                       SENTENCE PATTERN: SUBJECT+GIVE/PASS/SEND/SHOW/TEACH/TELL+DIRECT OBJECT+to+INDIRECT OBJECT
+418   B1     1       VP.SVOtoO.NEG                       SENTENCE PATTERN: SUBJECT+GIVE/PASS/SEND/SHOW/TEACH/TELL+DIRECT OBJECT+to+INDIRECT OBJECT
+419   B1     1       VP.SVOtoO.INT.AFF                   SENTENCE PATTERN: SUBJECT+GIVE/PASS/SEND/SHOW/TEACH/TELL+DIRECT OBJECT+to+INDIRECT OBJECT
+420   B1     1       VP.SVOtoO.INT.NEG                   SENTENCE PATTERN: SUBJECT+GIVE/PASS/SEND/SHOW/TEACH/TELL+DIRECT OBJECT+to+INDIRECT OBJECT
+421   A2     1       VP.SVOC.AFF                         SENTENCE PATTERN: SUBJECT+MAKE+OBJECT+COMPLEME NT (ADJ)
+422   A2     1       VP.SVOC.NEG                         SENTENCE PATTERN: SUBJECT+MAKE+OBJECT+COMPLEME NT (ADJ)
+423   A2     1       VP.SVOC.INT.AFF                     SENTENCE PATTERN: SUBJECT+MAKE+OBJECT+COMPLEME NT (ADJ)
+424   A2     1       VP.SVOC.INT.NEG                     SENTENCE PATTERN: SUBJECT+MAKE+OBJECT+COMPLEME NT (ADJ)
+425   B1     1       INDSP.explain.report.say            INDIRECT SPEECH: SAY/EXPLAIN/REPORT
+426   B1     1       INDSP.tell                          INDIRECT SPEECH: TELL
+427   B1     1       INDQ.know.etc                       INDIRECT QUESTION: DECIDE/EXPLAIN/KNOW/LEARN/SEE/UNDERSTAND/WONDER
+428   B1     1       INDQ.ask.etc                        INDIRECT QUESTION: ASK/REMIND/SHOW/TEACH/TELL
+429   B2     1       EMP.PP.RB.AFF                       CLEFT SENTENCE FOCUSING ON PREPOSITIONAL PHRASE/ADVERB
+430   B2     1       EMP.PP.RB.NEG                       CLEFT SENTENCE FOCUSING ON PREPOSITIONAL PHRASE/ADVERB
+431   B2     1       EMP.PP.RB.INT.AFF                   CLEFT SENTENCE FOCUSING ON PREPOSITIONAL PHRASE/ADVERB
+432   B2     1       EMP.PP.RB.INT.NEG                   CLEFT SENTENCE FOCUSING ON PREPOSITIONAL PHRASE/ADVERB
+433          1       EMP.what.CLEFT.AFF                  PSEUDO-CLEFT SENTENCE: WHAT
+434          1       EMP.what.CLEFT.NEG                  PSEUDO-CLEFT SENTENCE: WHAT
+435   B1     1       CAUS.have.let.make                  HAVE/LET/MAKE+NP+INFINITIVE
+436   B2     1       CAUS.have.get_NP_VN                 HAVE/GET+NP+PAST PARTICIPLE
+437   C1     1       CAUS.get_NP_VVG                     GET+NP+PRESENT PARTICIPLE
+438   B1     1       CAUS.ask.tell_NP_to_do              ASK/TELL+NP+to+INFINITIVE
+439   B2     1       PERC.VI                             FEEL/HEAR/SEE+NP+INFINITIVE
+440   B2     1       PERC.VG                             FEEL/HEAR/SEE+NP+PRESENT PARTICIPLE
+441          1       PERC.VN                             FEEL/HEAR/SEE+NP+PAST PARTICIPLE
+442   B2     1       VG.P.AFF                            PARTICIPIAL CONSTRUCTION: PRESENT PARTICIPLE
+443   B2     1       VG.P.NEG                            PARTICIPIAL CONSTRUCTION: PRESENT PARTICIPLE
+444   B1     1       VN.P.AFF                            PARTICIPIAL CONSTRUCTION: PAST PARTICIPLE
+445   B1     1       VN.P.NEG                            PARTICIPIAL CONSTRUCTION: PAST PARTICIPLE
+446   B1     1       SUBJ.PAST.AFF                       CONDITIONAL: SECOND
+447   B1     1       SUBJ.PAST.NEG                       CONDITIONAL: SECOND
+448   B1     1       SUBJ.PASTPF.AFF                     CONDITIONAL: THIRD
+449   B1     1       SUBJ.PASTPF.NEG                     CONDITIONAL: THIRD
+450   B2     1       SUBJ.PRS.AFF                        DEMAND/INSIST/ORDER/PROPOSE/RECOMMEND/REQUIRE/SUGGEST+NP+INFINITIVE
+451   B2     1       SUBJ.PRS.NEG                        DEMAND/INSIST/ORDER/PROPOSE/RECOMMEND/REQUIRE/SUGGEST+NP+INFINITIVE
+452   B2     1       SUBJ.wish_PAST                      WISH+SECOND CONDITIONAL
+453   B2     1       SUBJ.wish_PASTPF                    WISH+THIRD CONDITIONAL
+454   B1     1       SUBJ.as_if.though_PAST              AS IF/THOUGH+SECOND CONDITIONAL
+455   C1     1       SUBJ.as_if.though_PASTPF            AS IF/THOUGH+THIRD CONDITIONAL
+456   C1     1       SUBJ.if_only_PAST                   IF ONLY+SECOND CONDITIONAL
+457   C1     1       SUBJ.if_only_PASTPF                 IF ONLY+THIRD CONDITIONAL
+458   C1     1       SUBJ.if_should                      IF+SHOULD (e.g. if it should rain tomorrow)
+459          1       SUBJ.INV.PAST                       INVERSION: SECOND CONDITIONAL (e.g. Were I in your place, ....)
+460          1       SUBJ.INV.PASTPF                     INVERSION: THIRD CONDITIONAL (e.g. Had I known it, ....)
+461   C1     1       SUBJ.INV.should                     INVERSION: CONDITIONAL WITH SHOULD (e.g. Should it rain tomorrow.....)
+462   C2     1       SUBJ.if_it_were_not_for             if it were not for ...
+463   C2     1       SUBJ.were_it_not_for                were it not for ...
+464   C2     1       SUBJ.if_it_hadn't_been_for          if it hadn't been for ...
+465   C2     1       SUBJ.had_it_not_been_for            had it not been for ...
+466   B2     1       INV.so_V_NP                         INVERSION: so+BE/HAVE/DO/AUX+PERSONAL PRON
+467   B2     1       INV.neither._V_NP                   INVERSION: neither/nor+BE/HAVE/DO/AUX+PERSONAL PRON
+468   C1     1       INV.never.etc                       INVERSION: Hardly/Little/Never/No sooner/Scarcely/Seldom ....
+469   A1     1       INT.why                             WH- QUESTION: Why ...?
+470   A1     1       INT.when                            WH- QUESTION: When ...?
+471   B1     1       INT.who                             WH- QUESTION: Who ...?
+472   A2     1       INT.whom                            WH- QUESTION: Whom ...?
+473   A1     1       INT.what                            WH- QUESTION: What ...?
+474   A1     1       INT.what_N                          WH- QUESTION: What N ...?
+475   A2     1       INT.which                           WH- QUESTION: Which ...?
+476   A2     1       INT.which_N                         WH- QUESTION: Which N ...?
+477   A2     1       INT.whose                           WH- QUESTION: Whose ...?
+478   A2     1       INT.whose_N                         WH- QUESTION: Whose N ...?
+479   A2     1       INT.where                           WH- QUESTION: Where ...?
+480   A2     1       INT.how                             WH- QUESTION: How ...?
+481   A1     1       INT.how_JJ.RB                       WH- QUESTION: How ADJ/ADV ...?
+482          1       INT.PREP_WH                         WH- QUESTION: PREP what/which/whom/whose ...?
+483   A1     1       INTF.can_you                        FUNCTIONAL QUESTION: Can you ...?
+484   B1     1       INTF.can't_you                      FUNCTIONAL QUESTION: Can't you ...?
+485   B1     1       INTF.could_you                      FUNCTIONAL QUESTION: Could you ...?
+486   B1     1       INTF.couldn't_you                   FUNCTIONAL QUESTION: Couldn't you ...?
+487   A2     1       INTF.will_you                       FUNCTIONAL QUESTION: Will you ...?
+488   B1     1       INTF.won't_you                      FUNCTIONAL QUESTION: Won't you ...?
+489   A2     1       INTF.would_you                      FUNCTIONAL QUESTION: Would you ...?
+490   B1     1       INTF.wouldn't_you                   FUNCTIONAL QUESTION: Wouldn't you ...?
+491   A1     1       INTF.can_I                          FUNCTIONAL QUESTION: Can I ...?
+492   A1     1       INTF.could_I                        FUNCTIONAL QUESTION: Could I ...?
+493   B1     1       INTF.may_I                          FUNCTIONAL QUESTION: May I ...?
+494   A2     1       INTF.shall_I                        FUNCTIONAL QUESTION: Shall I ...?
+495   A2     1       INTF.shall_we                       FUNCTIONAL QUESTION: Shall we ...?
+496   A2     1       INTF.should_I                       FUNCTIONAL QUESTION: Should I ...?
+497   A2     1       INTF.why_don't_you                  FUNCTIONAL QUESTION: Why don't you ...?
+498   A2     1       INTF.why_don't__we                  FUNCTIONAL QUESTION: Why don't we ...?
+499   A2     1       INTF.why_not                        FUNCTIONAL QUESTION: Why not ...?
+500   B1     1       INTF.how_about                      FUNCTIONAL QUESTION: How about ...?
