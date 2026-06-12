@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Passage Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+  <nav class="bg-white border-b border-gray-200 px-6 py-3 flex items-center gap-6">
+    <span class="font-semibold text-gray-800 mr-2">IELTS Generator</span>
+    <a href="/" class="text-sm text-gray-500 hover:text-gray-800">Generate</a>
+    <a href="/passages" class="text-sm text-gray-500 hover:text-gray-800">Library</a>
+    <a href="/stats" class="text-sm text-gray-500 hover:text-gray-800">Stats</a>
+  </nav>
+
+  <div class="max-w-7xl mx-auto px-6 py-8 flex gap-8 items-start">
+
+    <!-- Config panel -->
+    <div class="w-64 shrink-0">
+      <div class="bg-white rounded-xl border border-gray-200 p-5 sticky top-8">
+        <h2 class="font-semibold text-gray-700 mb-4 text-sm uppercase tracking-wide">Configuration</h2>
+        <div class="space-y-4">
+
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">Grammar Level</label>
+            <select id="grammar_level" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="lv1">lv1 — B1+</option>
+              <option value="lv2">lv2 — B2−</option>
+              <option value="lv3">lv3 — B2</option>
+              <option value="lv4">lv4 — B2+</option>
+              <option value="lv5" selected>lv5 — C1</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">Vocabulary Level</label>
+            <select id="vocab_level" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="lv1">lv1 — B1+</option>
+              <option value="lv2">lv2 — B2−</option>
+              <option value="lv3">lv3 — B2</option>
+              <option value="lv4">lv4 — B2+</option>
+              <option value="lv5" selected>lv5 — C1</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">Word Count</label>
+            <input id="word_count" type="number" value="500" min="200" max="1000" step="50"
+              class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">Domain</label>
+            <select id="domain" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">Random</option>
+              <option>Science</option><option>Technology</option><option>Health</option>
+              <option>Psychology</option><option>Education</option><option>Environment</option>
+              <option>History</option><option>Business</option><option>Economics</option>
+              <option>Sociology</option><option>Law</option><option>Politics</option>
+              <option>Crime</option><option>Culture</option><option>Art</option>
+              <option>Media</option><option>Transportation</option><option>Sports</option>
+              <option>Travel</option><option>Architecture</option>
+            </select>
+          </div>
+
+          <button id="gen_btn" onclick="startGeneration()"
+            class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-medium py-2.5 rounded-lg text-sm transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+            Generate Passage
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right pane -->
+    <div class="flex-1 min-w-0 space-y-5">
+
+      <!-- Progress log -->
+      <div id="progress_wrap" class="hidden bg-white rounded-xl border border-gray-200 p-5">
+        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Progress</h3>
+        <div id="progress_log" class="space-y-1.5 font-mono text-sm text-gray-700"></div>
+      </div>
+
+      <!-- Passage -->
+      <div id="passage_wrap" class="hidden bg-white rounded-xl border border-gray-200 p-6">
+        <div class="flex items-start justify-between gap-4 mb-4">
+          <div>
+            <h2 id="p_title" class="text-lg font-semibold text-gray-800 leading-snug"></h2>
+            <div id="p_badges" class="flex flex-wrap gap-1.5 mt-2"></div>
+          </div>
+          <span id="p_wc" class="text-xs text-gray-400 shrink-0 mt-1"></span>
+        </div>
+        <div id="p_text" class="text-gray-700 text-sm leading-7 space-y-3"></div>
+      </div>
+
+      <!-- Empty state -->
+      <div id="empty_state" class="flex flex-col items-center justify-center py-28 text-gray-300">
+        <svg class="w-14 h-14 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"
+            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <p class="text-sm">Configure settings and click Generate</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    const STEP_ICONS = ["", "⚙️", "📚", "🎯", "📝", "✍️", "🔍", "✨", "🔗", "💾"];
+    let currentTopic = "";
+
+    async function startGeneration() {
+      const btn = document.getElementById("gen_btn");
+      btn.disabled = true;
+      btn.textContent = "Generating…";
+
+      document.getElementById("empty_state").classList.add("hidden");
+      document.getElementById("passage_wrap").classList.add("hidden");
+
+      const log = document.getElementById("progress_log");
+      log.innerHTML = "";
+      document.getElementById("progress_wrap").classList.remove("hidden");
+
+      const params = new URLSearchParams({
+        grammar_level: document.getElementById("grammar_level").value,
+        vocab_level:   document.getElementById("vocab_level").value,
+        word_count:    document.getElementById("word_count").value,
+        domain:        document.getElementById("domain").value,
+      });
+
+      const es = new EventSource(`/api/generate?${params}`);
+
+      es.onmessage = (e) => {
+        const data = JSON.parse(e.data);
+
+        if (data.error) {
+          appendLog(log, null, null, "Error", data.error, true);
+          es.close();
+          resetBtn(btn);
+          return;
+        }
+
+        if (data.topic) currentTopic = data.topic;
+
+        appendLog(log, data.step, data.total, data.label, data.detail);
+
+        if (data.step === data.total && data.passage) {
+          showPassage(data);
+          es.close();
+          resetBtn(btn);
+        }
+      };
+
+      es.onerror = () => {
+        appendLog(log, null, null, "Connection lost", "", true);
+        es.close();
+        resetBtn(btn);
+      };
+    }
+
+    function appendLog(log, step, total, label, detail, isError = false) {
+      const row = document.createElement("div");
+      const icon = step ? STEP_ICONS[step] || "•" : "•";
+      const prefix = step ? `<span class="text-gray-400 select-none">[${step}/${total}]</span> ` : "";
+      const labelClass = isError ? "text-red-600 font-medium" : "font-medium";
+      const detailHtml = detail ? `<span class="text-gray-500 font-normal"> — ${detail}</span>` : "";
+      row.innerHTML = `${prefix}<span class="text-gray-700">${icon} <span class="${labelClass}">${label}</span>${detailHtml}</span>`;
+      log.appendChild(row);
+      row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function showPassage(data) {
+      document.getElementById("p_title").textContent = data.topic || "Generated Passage";
+      document.getElementById("p_wc").textContent = data.passage.split(/\s+/).length + " words";
+
+      const badges = document.getElementById("p_badges");
+      badges.innerHTML = [
+        levelBadge(data.grammar_level, "Grammar"),
+        levelBadge(data.vocab_level, "Vocab"),
+        domainBadge(data.domain),
+        data.slug ? `<a href="/reader/${data.slug}"
+          class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors ml-1">
+          Open in Reader →</a>` : "",
+      ].join("");
+
+      const textEl = document.getElementById("p_text");
+      textEl.innerHTML = "";
+      data.passage.split(/\n+/).filter(p => p.trim()).forEach(para => {
+        const m = para.match(/^([A-H])\.\s*/);
+        const p = document.createElement("p");
+        if (m) {
+          p.innerHTML = `<span class="font-bold text-blue-600 mr-1">${m[1]}.</span>${para.slice(m[0].length)}`;
+        } else {
+          p.textContent = para;
+        }
+        textEl.appendChild(p);
+      });
+
+      document.getElementById("passage_wrap").classList.remove("hidden");
+    }
+
+    function resetBtn(btn) {
+      btn.disabled = false;
+      btn.textContent = "Generate Passage";
+    }
+  </script>
+</body>
+</html>

@@ -2,7 +2,9 @@ import json
 import random
 import re
 import sqlite3
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Callable, Optional
 
 from dotenv import load_dotenv
 from nltk.stem import WordNetLemmatizer
@@ -43,6 +45,17 @@ CEFR_BUCKETS = {
     "C1":    ["C1"],
     "C2":    ["C2"],
 }
+
+LEVEL_LABELS = {"lv1": "B1+", "lv2": "B2−", "lv3": "B2", "lv4": "B2+", "lv5": "C1"}
+
+StepCallback = Callable[..., None]  # (step, total, label, detail, **extra)
+
+@dataclass
+class PipelineConfig:
+    grammar_level:    str           = "lv5"
+    vocabulary_level: str           = "lv5"
+    word_count:       int           = 500
+    domain:           Optional[str] = None  # None = random
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
@@ -352,8 +365,40 @@ Words: {json.dumps(words)}"""
     return json.loads(response.choices[0].message.content).get("words", [])
 
 
-def insert_new_words(conn: sqlite3.Connection, passage: str) -> list[int]:
-    """Find lemmatized words from passage not yet in DB, classify via API, insert them."""
+def _verify_classified_words(classified: list[dict]) -> list[dict]:
+    """Second API call to verify classifications. Returns only confirmed entries, possibly with corrections."""
+    prompt = f"""You are a strict vocabulary verifier. Below is a list of English words with their proposed classifications.
+
+For each word:
+1. Confirm it is a real, standard English word (reject proper nouns, typos, artifacts, or non-words).
+2. Verify the pos, CEFR level, and domain are correct. Correct them if wrong.
+3. Exclude any word that should not be in a vocabulary database.
+
+pos options: noun, verb, adjective, adverb, determiner, preposition, conjunction, pronoun, other
+cefr options: A1, A2, B1, B2, C1, C2
+domain: 1=Science 2=Technology 3=Health 4=Psychology 5=Education 6=Environment 7=History
+        8=Business 9=Economics 10=Sociology 11=Law 12=Politics 13=Crime 14=Culture 15=Art
+        16=Media 17=Transportation 18=Sports 19=Travel 20=Architecture 21=General
+
+Input: {json.dumps(classified)}
+
+Return ONLY valid JSON with the accepted words (omit rejected ones):
+{{"words": [{{"word": "...", "pos": "...", "cefr": "...", "domain": <int>}}, ...]}}"""
+
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {"role": "system", "content": "You are a strict vocabulary verifier. Return only valid JSON."},
+            {"role": "user", "content": prompt},
+        ],
+        response_format={"type": "json_object"},
+        temperature=0.0,
+    )
+    return json.loads(response.choices[0].message.content).get("words", [])
+
+
+def insert_new_words(words_conn: sqlite3.Connection, newwords_conn: sqlite3.Connection, passage: str) -> list[int]:
+    """Find lemmatized words from passage not yet in either DB, classify via API, insert into newwords.db."""
     normalized = re.sub(r"[^a-z\s]", "", passage.lower())
     tokens = {t for t in normalized.split() if len(t) >= 2}
     if not tokens:
@@ -364,7 +409,10 @@ def insert_new_words(conn: sqlite3.Connection, passage: str) -> list[int]:
     all_forms = tokens | lemmas
 
     ph = ",".join("?" * len(all_forms))
-    existing = {r[0] for r in conn.execute(
+    existing = {r[0] for r in words_conn.execute(
+        f"SELECT word FROM words WHERE word IN ({ph})", list(all_forms)
+    ).fetchall()}
+    existing |= {r[0] for r in newwords_conn.execute(
         f"SELECT word FROM words WHERE word IN ({ph})", list(all_forms)
     ).fetchall()}
 
@@ -375,10 +423,16 @@ def insert_new_words(conn: sqlite3.Connection, passage: str) -> list[int]:
 
     print(f"New words     : {new_words}")
     classified = _classify_new_words(new_words)
+    verified   = _verify_classified_words(classified)
+
+    rejected = {w["word"] for w in classified} - {w["word"] for w in verified}
+    if rejected:
+        print(f"Rejected      : {sorted(rejected)}")
+    print(f"Verified      : {len(verified)}/{len(classified)} words accepted")
 
     new_ids = []
-    for item in classified:
-        cursor = conn.execute(
+    for item in verified:
+        cursor = newwords_conn.execute(
             "INSERT INTO words (word, pos, cefr, domain, weight) VALUES (?,?,?,?,?)",
             (item["word"], item["pos"], item["cefr"], int(item["domain"]), 1.0),
         )
@@ -416,87 +470,115 @@ def save(passage: str, grammar_level: str, vocabulary_level: str, domain: str, t
     return path
 
 
-# ── Main ───────────────────────────────────────────────────────────────────────
+# ── Pipeline ───────────────────────────────────────────────────────────────────
 
-def main() -> None:
+TOTAL_STEPS = 9
+
+
+def _default_on_step(step: int, total: int, label: str, detail: str = "", **_) -> None:
+    print(f"[{step}/{total}] {label}" + (f": {detail}" if detail else ""))
+
+
+def run_pipeline(config: PipelineConfig, on_step: StepCallback = _default_on_step) -> dict:
     scale      = load_json(BASE / "gram-vocab-scale.json")
     subdomains = load_json(BASE / "subdomains.json")
 
-    vocab_dist      = scale["vocabulary"][VOCABULARY_LEVEL]
-    grammar_dist    = scale["grammar"][GRAMMAR_LEVEL]
-    grammar_cefr    = scale["levels"][GRAMMAR_LEVEL]
-    vocabulary_cefr = scale["levels"][VOCABULARY_LEVEL]
-    reading_profile = scale["reading_profile"][VOCABULARY_LEVEL]
+    vocab_dist      = scale["vocabulary"][config.vocabulary_level]
+    grammar_dist    = scale["grammar"][config.grammar_level]
+    grammar_cefr    = scale["levels"][config.grammar_level]
+    vocabulary_cefr = scale["levels"][config.vocabulary_level]
+    reading_profile = scale["reading_profile"][config.vocabulary_level]
 
-    words_conn   = sqlite3.connect(BASE / "words.db")
-    grammar_conn = sqlite3.connect(BASE / "grammar.db")
+    words_conn    = sqlite3.connect(BASE / "words.db")
+    newwords_conn = sqlite3.connect(BASE / "newwords.db")
+    grammar_conn  = sqlite3.connect(BASE / "grammar.db")
 
     try:
         # 1. Pick domain
-        domain_name = random.choice(list(subdomains.keys()))
+        domain_name = config.domain if config.domain else random.choice(list(subdomains.keys()))
         domain_id   = DOMAIN_MAP[domain_name]
-        print(f"Domain     : {domain_name} (id={domain_id})")
+        on_step(1, TOTAL_STEPS, "Domain selected", f"{domain_name} (id={domain_id})")
 
-        # 2. Sample candidate words (10 domain-specific + 10 general)
+        # 2. Sample candidate words
         domain_words    = sample_words(words_conn, domain_id, vocab_dist, n=10)
         general_words   = sample_general_words(words_conn, vocab_dist, n=10)
         candidate_words = domain_words + general_words
-        print(f"Candidates : {len(candidate_words)} words ({len(domain_words)} domain + {len(general_words)} general)")
+        on_step(2, TOTAL_STEPS, "Candidates sampled",
+                f"{len(candidate_words)} words ({len(domain_words)} domain + {len(general_words)} general)")
 
-        # 3. Ask API to choose topic and select suitable words
-        print("Creating topic...")
+        # 3. Create topic + select words
         topic, word_ids = create_topic(domain_name, candidate_words)
         selected_words  = [w for w in candidate_words if w["id"] in set(word_ids)]
-        print(f"Topic      : {topic}")
-        print(f"Words      : {len(selected_words)} selected  ids={word_ids}")
+        on_step(3, TOTAL_STEPS, "Topic created", f"{topic}  ({len(selected_words)} words selected)", topic=topic)
 
-        # 4. Sample 5 candidate grammar items
+        # 4. Sample grammar candidates
         candidate_grammars = sample_grammars(grammar_conn, grammar_dist, n=5)
-        print(f"Grammars   : {[g['grammar'] for g in candidate_grammars]}")
+        on_step(4, TOTAL_STEPS, "Grammars sampled",
+                ", ".join(g["grammar"] for g in candidate_grammars))
 
-        # 5. Generate passage + select grammars
+        # 5. Generate draft
         prompt = build_generate_prompt(
             domain_name, topic,
-            GRAMMAR_LEVEL, VOCABULARY_LEVEL,
+            config.grammar_level, config.vocabulary_level,
             grammar_cefr, vocabulary_cefr,
             grammar_dist, vocab_dist,
-            WORD_COUNT, reading_profile,
+            config.word_count, reading_profile,
             selected_words, candidate_grammars,
         )
-        print("\nGenerating...\n")
         passage, grammar_ids = generate_with_grammar(prompt)
-        print(f"Grammar IDs selected: {grammar_ids}")
-        print("-- Draft " + "-" * 63)
-        print(passage)
+        on_step(5, TOTAL_STEPS, "Draft generated",
+                f"{len(passage.split())} words  •  grammar IDs: {grammar_ids}")
 
         # 6. Evaluate
-        print("\nEvaluating...\n")
         evaluation = evaluate(prompt, passage, reading_profile)
-        print("-- Evaluation " + "-" * 58)
-        print(evaluation)
+        on_step(6, TOTAL_STEPS, "Evaluation done", "")
 
         # 7. Regenerate
-        print("\nRegenerating...\n")
         final_passage = regenerate(passage, evaluation, prompt)
-        print("-- Final Passage " + "-" * 55)
-        print(final_passage)
+        on_step(7, TOTAL_STEPS, "Final passage ready", f"{len(final_passage.split())} words")
 
-        # 8. Insert unknown words, then decay all passage words + selected grammars
-        new_word_ids      = insert_new_words(words_conn, final_passage)
-        passage_word_ids  = find_passage_word_ids(words_conn, final_passage)
-        all_word_ids      = list(set(passage_word_ids + new_word_ids))
-        decay_weights(words_conn, grammar_conn, all_word_ids, grammar_ids)
+        # 8. Decay weights + insert new words
+        new_word_ids     = insert_new_words(words_conn, newwords_conn, final_passage)
+        passage_word_ids = find_passage_word_ids(words_conn, final_passage)
+        decay_weights(words_conn, grammar_conn, passage_word_ids, grammar_ids)
+        for wid in new_word_ids:
+            newwords_conn.execute(
+                "UPDATE words SET weight = weight * ? WHERE id = ?", (DECAY_RATE, wid)
+            )
         words_conn.commit()
+        newwords_conn.commit()
         grammar_conn.commit()
-        print(f"\nWeight decay applied: {len(all_word_ids)} words ({len(new_word_ids)} new), {len(grammar_ids)} grammars")
+        on_step(8, TOTAL_STEPS, "Weights updated",
+                f"{len(passage_word_ids)} words  •  {len(new_word_ids)} new  •  {len(grammar_ids)} grammars")
 
         # 9. Save
-        path = save(final_passage, GRAMMAR_LEVEL, VOCABULARY_LEVEL, domain_name, topic)
-        print(f"Saved -> {path}")
+        path = save(final_passage, config.grammar_level, config.vocabulary_level, domain_name, topic)
+        on_step(9, TOTAL_STEPS, "Saved", path.name,
+                passage=final_passage,
+                slug=path.stem,
+                topic=topic,
+                domain=domain_name,
+                grammar_level=config.grammar_level,
+                vocab_level=config.vocabulary_level)
+
+        return {"passage": final_passage, "path": str(path), "topic": topic,
+                "domain": domain_name, "slug": path.stem}
 
     finally:
         words_conn.close()
+        newwords_conn.close()
         grammar_conn.close()
+
+
+# ── CLI entry point ─────────────────────────────────────────────────────────────
+
+def main() -> None:
+    config = PipelineConfig(
+        grammar_level=GRAMMAR_LEVEL,
+        vocabulary_level=VOCABULARY_LEVEL,
+        word_count=WORD_COUNT,
+    )
+    run_pipeline(config)
 
 
 if __name__ == "__main__":

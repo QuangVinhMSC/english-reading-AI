@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reader — IELTS Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .panel { display: flex; flex-direction: column; min-height: 0; }
+    .score-ring { transform: rotate(-90deg); }
+    .fade-in { animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  </style>
+</head>
+<body class="bg-gray-100 h-screen flex flex-col overflow-hidden">
+
+  <!-- Nav -->
+  <nav class="bg-white border-b border-gray-200 px-5 py-2.5 flex items-center gap-5 shrink-0 z-10">
+    <span class="font-semibold text-gray-800 mr-1">IELTS Generator</span>
+    <a href="/" class="text-sm text-gray-500 hover:text-gray-800">Generate</a>
+    <a href="/passages" class="text-sm text-gray-500 hover:text-gray-800">Library</a>
+    <a href="/stats" class="text-sm text-gray-500 hover:text-gray-800">Stats</a>
+    <span class="mx-2 text-gray-200">|</span>
+    <span id="nav_title" class="text-sm text-gray-600 truncate max-w-xs"></span>
+  </nav>
+
+  <!-- Three panels -->
+  <div class="flex flex-1 min-h-0 overflow-hidden">
+
+    <!-- LEFT: Passage -->
+    <div class="panel w-[38%] bg-white border-r border-gray-200 overflow-y-auto">
+      <div class="p-5 pb-2 border-b border-gray-100 shrink-0">
+        <h2 id="p_title" class="font-semibold text-gray-800 text-base leading-snug"></h2>
+        <div id="p_badges" class="flex flex-wrap gap-1.5 mt-2"></div>
+      </div>
+      <div id="p_text" class="p-5 text-gray-700 text-sm leading-8 space-y-4 select-text cursor-text"></div>
+    </div>
+
+    <!-- CENTER: Translation -->
+    <div class="panel w-[32%] bg-white border-r border-gray-200">
+      <div class="px-4 py-3 border-b border-gray-100 shrink-0 flex items-center justify-between">
+        <div>
+          <h3 class="font-semibold text-gray-700 text-sm">My Vietnamese Translation</h3>
+          <p class="text-xs text-gray-400 mt-0.5">Translate the passage, then click Evaluate</p>
+        </div>
+        <button id="eval_btn" onclick="evaluateTranslation()"
+          class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0">
+          Evaluate
+        </button>
+      </div>
+
+      <textarea id="translation" oninput="saveTranslation()"
+        class="flex-1 p-4 resize-none focus:outline-none text-sm text-gray-700 placeholder-gray-300 leading-7"
+        placeholder="Viết bản dịch tiếng Việt của bạn ở đây…"></textarea>
+
+      <!-- Evaluation results -->
+      <div id="eval_results" class="hidden border-t border-gray-100 overflow-y-auto shrink-0 max-h-[55%]">
+
+        <!-- Score header -->
+        <div id="score_header" class="flex items-center gap-4 p-4 border-b border-gray-100">
+          <div class="relative shrink-0">
+            <svg width="64" height="64" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e5e7eb" stroke-width="3"/>
+              <circle id="score_ring" cx="18" cy="18" r="15.9" fill="none" stroke-width="3"
+                stroke-linecap="round" stroke-dasharray="0,100" class="score-ring transition-all duration-700"/>
+            </svg>
+            <span id="score_num" class="absolute inset-0 flex items-center justify-center text-sm font-bold text-gray-800"></span>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Comprehension Score</p>
+            <p id="score_label" class="text-xs text-gray-500 mt-0.5"></p>
+          </div>
+        </div>
+
+        <!-- Detail sections -->
+        <div class="p-4 space-y-3 text-sm">
+          <div>
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Ý chính</p>
+            <p id="r_main" class="text-gray-700 leading-relaxed"></p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Chi tiết</p>
+            <p id="r_detail" class="text-gray-700 leading-relaxed"></p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Hàm ý</p>
+            <p id="r_implied" class="text-gray-700 leading-relaxed"></p>
+          </div>
+          <div id="r_missing_wrap" class="hidden">
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Khái niệm bị bỏ sót</p>
+            <div id="r_missing" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Nhận xét</p>
+            <p id="r_feedback" class="text-gray-700 leading-relaxed"></p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Gợi ý cải thiện</p>
+            <p id="r_suggestions" class="text-gray-700 leading-relaxed"></p>
+          </div>
+          <div id="r_miswords_wrap" class="hidden">
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Từ vựng chưa nắm</p>
+            <div id="r_miswords" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Explanation -->
+    <div class="panel flex-1 bg-gray-50 overflow-y-auto">
+      <!-- Idle -->
+      <div id="exp_idle" class="flex flex-col items-center justify-center h-full text-gray-300 p-8">
+        <svg class="w-10 h-10 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+        <p class="text-sm text-center">Bôi đen từ hoặc câu trong bài đọc để xem giải thích</p>
+      </div>
+      <!-- Loading -->
+      <div id="exp_loading" class="hidden flex items-center justify-center p-10">
+        <div class="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+      <!-- Content -->
+      <div id="exp_content" class="hidden p-5 fade-in"></div>
+    </div>
+
+  </div><!-- /panels -->
+
+  <!-- Selection popup -->
+  <div id="sel_popup" class="hidden fixed z-50 bg-gray-900 rounded-lg shadow-2xl flex gap-0.5 p-1"
+    style="pointer-events:auto">
+    <button onclick="triggerExplain()"
+      class="flex items-center gap-1.5 px-3 py-1.5 text-white text-xs font-medium hover:bg-gray-700 rounded-md transition-colors">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+      </svg>
+      Explain
+    </button>
+    <button id="listen_btn" onclick="triggerListen()"
+      class="flex items-center gap-1.5 px-3 py-1.5 text-white text-xs font-medium hover:bg-gray-700 rounded-md transition-colors">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M15.536 8.464a5 5 0 010 7.072M12 6v12m-3.536-9.536a5 5 0 000 7.072"/>
+      </svg>
+      Listen
+    </button>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    const slug     = window.location.pathname.split("/").pop();
+    const STORE_KEY = `ielts_translation_${slug}`;
+    let passageText = "";
+    let currentSel  = "";
+
+    // ── Load passage ──────────────────────────────────────────────────────────
+
+    async function loadPassage() {
+      const data = await fetch(`/api/passages/${slug}`).then(r => r.json());
+      passageText = data.text;
+
+      document.title = `${data.topic} — IELTS Reader`;
+      document.getElementById("nav_title").textContent = data.topic;
+      document.getElementById("p_title").textContent   = data.topic;
+      document.getElementById("p_badges").innerHTML = [
+        levelBadge(data.grammar_level, "Grammar"),
+        levelBadge(data.vocab_level,   "Vocab"),
+        domainBadge(data.domain),
+        `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-500">${data.word_count} words</span>`,
+      ].join("");
+
+      const textEl = document.getElementById("p_text");
+      data.text.split(/\n+/).filter(p => p.trim()).forEach(para => {
+        const m = para.match(/^([A-H])\.\s*/);
+        const p = document.createElement("p");
+        if (m) {
+          p.innerHTML = `<span class="font-bold text-blue-600 mr-1.5">${m[1]}.</span>${para.slice(m[0].length)}`;
+        } else {
+          p.textContent = para;
+        }
+        textEl.appendChild(p);
+      });
+
+      // Restore saved translation
+      const saved = localStorage.getItem(STORE_KEY);
+      if (saved) document.getElementById("translation").value = saved;
+    }
+
+    // ── Text selection → popup ────────────────────────────────────────────────
+
+    const popup = document.getElementById("sel_popup");
+
+    document.addEventListener("mouseup", (e) => {
+      if (popup.contains(e.target)) return;
+
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || !sel.toString().trim()) {
+        hidePopup(); return;
+      }
+
+      const passageEl = document.getElementById("p_text");
+      if (!passageEl.contains(sel.anchorNode)) {
+        hidePopup(); return;
+      }
+
+      currentSel = sel.toString().trim();
+
+      const rect = sel.getRangeAt(0).getBoundingClientRect();
+      const midX = rect.left + rect.width / 2;
+      const topY = rect.bottom + 8;
+
+      popup.style.top  = `${Math.min(topY, window.innerHeight - 60)}px`;
+      popup.style.left = `${Math.max(8, Math.min(midX, window.innerWidth - 150))}px`;
+      popup.style.transform = "translateX(-50%)";
+      popup.classList.remove("hidden");
+    });
+
+    document.addEventListener("mousedown", (e) => {
+      if (!popup.contains(e.target)) hidePopup();
+    });
+
+    function hidePopup() { popup.classList.add("hidden"); }
+
+    // ── Explain ───────────────────────────────────────────────────────────────
+
+    async function triggerExplain() {
+      hidePopup();
+      if (!currentSel) return;
+
+      showExpState("loading");
+
+      try {
+        const data = await fetch("/api/explain", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: currentSel, passage: passageText }),
+        }).then(r => r.json());
+
+        renderExplanation(data);
+      } catch (err) {
+        showExpState("error", "Failed to fetch explanation.");
+      }
+    }
+
+    function renderExplanation(data) {
+      const el = document.getElementById("exp_content");
+
+      if (data.type === "word") {
+        el.innerHTML = `
+          <div class="space-y-4 fade-in">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-bold text-gray-800">${data.word}</h3>
+                <span class="text-xs text-gray-400 font-mono">${data.ipa || ""}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-500 rounded">${data.pos || ""}</span>
+                <button onclick="speak('${esc(data.word)}')"
+                  class="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-200 transition-colors text-gray-500"
+                  title="Listen">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M15.536 8.464a5 5 0 010 7.072M12 6v12m-3.536-9.536a5 5 0 000 7.072"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-blue-50 rounded-lg p-3">
+              <p class="text-xs font-semibold text-blue-400 uppercase tracking-wide mb-1">Nghĩa tiếng Việt</p>
+              <p class="text-sm text-blue-900 font-medium">${data.vietnamese || ""}</p>
+            </div>
+
+            ${data.example ? `
+            <div>
+              <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Ví dụ trong bài</p>
+              <p class="text-sm text-gray-600 italic leading-relaxed">"${data.example}"</p>
+            </div>` : ""}
+
+            ${data.notes ? `
+            <div>
+              <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Ghi chú</p>
+              <p class="text-sm text-gray-600 leading-relaxed">${data.notes}</p>
+            </div>` : ""}
+          </div>`;
+      } else {
+        el.innerHTML = `
+          <div class="space-y-4 fade-in">
+            <div class="bg-gray-800 rounded-lg p-3">
+              <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">${data.type === "phrase" ? "Cụm từ" : "Câu"}</p>
+              <p class="text-sm text-white leading-relaxed">"${data.text || currentSel}"</p>
+            </div>
+
+            <div class="bg-blue-50 rounded-lg p-3">
+              <p class="text-xs font-semibold text-blue-400 uppercase tracking-wide mb-1">Dịch nghĩa</p>
+              <p class="text-sm text-blue-900 font-medium leading-relaxed">${data.vietnamese || ""}</p>
+            </div>
+
+            ${field("Nghĩa trong ngữ cảnh", data.contextual_meaning)}
+            ${field("Cấu trúc ngữ pháp", data.grammar_structure)}
+            ${field("Mẫu ngôn ngữ quan trọng", data.patterns)}
+            ${field("Phân tích thành phần", data.components)}
+          </div>`;
+      }
+
+      showExpState("content");
+    }
+
+    function field(label, value) {
+      if (!value) return "";
+      return `<div>
+        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">${label}</p>
+        <p class="text-sm text-gray-700 leading-relaxed">${value}</p>
+      </div>`;
+    }
+
+    function showExpState(state, msg = "") {
+      document.getElementById("exp_idle").classList.add("hidden");
+      document.getElementById("exp_loading").classList.add("hidden");
+      document.getElementById("exp_content").classList.add("hidden");
+      if (state === "loading") {
+        document.getElementById("exp_loading").classList.remove("hidden");
+      } else if (state === "content") {
+        document.getElementById("exp_content").classList.remove("hidden");
+      } else if (state === "error") {
+        const el = document.getElementById("exp_content");
+        el.innerHTML = `<p class="text-sm text-red-500">${msg}</p>`;
+        el.classList.remove("hidden");
+      } else {
+        document.getElementById("exp_idle").classList.remove("hidden");
+      }
+    }
+
+    // ── Listen (Web Speech) ───────────────────────────────────────────────────
+
+    function triggerListen() {
+      hidePopup();
+      speak(currentSel);
+    }
+
+    function speak(text) {
+      if (!window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const utt = new SpeechSynthesisUtterance(text);
+      utt.lang = "en-US";
+      window.speechSynthesis.speak(utt);
+    }
+
+    // Hide listen button if Web Speech unavailable
+    if (!window.speechSynthesis) {
+      document.getElementById("listen_btn").classList.add("hidden");
+    }
+
+    // ── Translation autosave ──────────────────────────────────────────────────
+
+    function saveTranslation() {
+      localStorage.setItem(STORE_KEY, document.getElementById("translation").value);
+    }
+
+    // ── Evaluate translation ──────────────────────────────────────────────────
+
+    async function evaluateTranslation() {
+      const translation = document.getElementById("translation").value.trim();
+      if (!translation) { alert("Please write your translation first."); return; }
+
+      const btn = document.getElementById("eval_btn");
+      btn.disabled = true;
+      btn.textContent = "Evaluating…";
+
+      try {
+        const result = await fetch("/api/evaluate-translation", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ original: passageText, translation }),
+        }).then(r => r.json());
+
+        renderEvaluation(result);
+      } catch (err) {
+        alert("Evaluation failed. Please try again.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Re-evaluate";
+      }
+    }
+
+    function renderEvaluation(r) {
+      const score = Math.min(100, Math.max(0, r.score || 0));
+      const circ  = 2 * Math.PI * 15.9;
+      const dash  = (score / 100) * circ;
+      const color = score >= 80 ? "#22c55e" : score >= 60 ? "#f59e0b" : "#ef4444";
+      const label = score >= 80 ? "Great comprehension!" : score >= 60 ? "Good effort — some gaps" : "Needs more practice";
+
+      document.getElementById("score_ring").setAttribute("stroke-dasharray", `${dash.toFixed(1)},${circ.toFixed(1)}`);
+      document.getElementById("score_ring").setAttribute("stroke", color);
+      document.getElementById("score_num").textContent = score + "%";
+      document.getElementById("score_label").textContent = label;
+      document.getElementById("score_label").style.color = color;
+
+      set("r_main",       r.main_idea || "");
+      set("r_detail",     r.detail_understanding || "");
+      set("r_implied",    r.implied_accuracy || "");
+      set("r_feedback",   r.feedback || "");
+      set("r_suggestions",r.suggestions || "");
+
+      const missing = r.missing_concepts || [];
+      const mw = document.getElementById("r_missing_wrap");
+      const md = document.getElementById("r_missing");
+      if (missing.length) {
+        md.innerHTML = missing.map(c =>
+          `<span class="inline-flex px-2 py-0.5 bg-amber-100 text-amber-700 text-xs rounded">${c}</span>`
+        ).join("");
+        mw.classList.remove("hidden");
+      } else {
+        mw.classList.add("hidden");
+      }
+
+      const mis = r.misunderstood_words || [];
+      const mww = document.getElementById("r_miswords_wrap");
+      const mwd = document.getElementById("r_miswords");
+      if (mis.length) {
+        mwd.innerHTML = mis.map(w =>
+          `<span class="inline-flex px-2 py-0.5 bg-red-100 text-red-700 text-xs rounded font-mono">${w}</span>`
+        ).join("");
+        mww.classList.remove("hidden");
+      } else {
+        mww.classList.add("hidden");
+      }
+
+      document.getElementById("eval_results").classList.remove("hidden");
+    }
+
+    function set(id, val) { document.getElementById(id).textContent = val; }
+    function esc(s) { return s.replace(/'/g, "\\'"); }
+
+    // ── Init ──────────────────────────────────────────────────────────────────
+    loadPassage();
+  </script>
+</body>
+</html>

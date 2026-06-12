@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stats — IELTS Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+  <nav class="bg-white border-b border-gray-200 px-6 py-3 flex items-center gap-6">
+    <span class="font-semibold text-gray-800 mr-2">IELTS Generator</span>
+    <a href="/" class="text-sm text-gray-500 hover:text-gray-800">Generate</a>
+    <a href="/passages" class="text-sm text-gray-500 hover:text-gray-800">Library</a>
+    <a href="/stats" class="text-sm text-gray-500 hover:text-gray-800">Stats</a>
+  </nav>
+
+  <div class="max-w-6xl mx-auto px-6 py-8">
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="text-xl font-semibold text-gray-800">Database Stats</h1>
+      <button id="reset_btn" onclick="resetWeights()"
+        class="px-4 py-2 text-sm font-medium bg-white border border-gray-200 text-gray-600 rounded-lg hover:border-red-300 hover:text-red-600 transition-colors disabled:opacity-40">
+        Reset All Weights
+      </button>
+    </div>
+
+    <div id="toast" class="hidden fixed top-5 right-5 bg-green-600 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg z-50"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <!-- words.db by CEFR -->
+      <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <h2 class="font-semibold text-gray-700 text-sm mb-3">words.db — by CEFR</h2>
+        <table class="w-full text-sm">
+          <thead><tr class="text-xs text-gray-400 border-b border-gray-100">
+            <th class="text-left pb-2">Level</th>
+            <th class="text-right pb-2">Count</th>
+            <th class="text-right pb-2">Avg Weight</th>
+          </tr></thead>
+          <tbody id="words_cefr"></tbody>
+        </table>
+      </div>
+
+      <!-- grammar.db by CEFR -->
+      <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <h2 class="font-semibold text-gray-700 text-sm mb-3">grammar.db — by CEFR</h2>
+        <table class="w-full text-sm">
+          <thead><tr class="text-xs text-gray-400 border-b border-gray-100">
+            <th class="text-left pb-2">Level</th>
+            <th class="text-right pb-2">Count</th>
+            <th class="text-right pb-2">Avg Weight</th>
+          </tr></thead>
+          <tbody id="grammar_cefr"></tbody>
+        </table>
+
+        <h2 class="font-semibold text-gray-700 text-sm mt-6 mb-3">newwords.db — by CEFR</h2>
+        <table class="w-full text-sm">
+          <thead><tr class="text-xs text-gray-400 border-b border-gray-100">
+            <th class="text-left pb-2">Level</th>
+            <th class="text-right pb-2">Count</th>
+          </tr></thead>
+          <tbody id="newwords_cefr"></tbody>
+          <tfoot><tr id="newwords_total" class="text-xs text-gray-400 border-t border-gray-100"></tr></tfoot>
+        </table>
+      </div>
+
+      <!-- words.db by Domain -->
+      <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <h2 class="font-semibold text-gray-700 text-sm mb-3">words.db — by Domain</h2>
+        <table class="w-full text-sm">
+          <thead><tr class="text-xs text-gray-400 border-b border-gray-100">
+            <th class="text-left pb-2">Domain</th>
+            <th class="text-right pb-2">Count</th>
+            <th class="text-right pb-2">Avg W</th>
+          </tr></thead>
+          <tbody id="words_domain"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    function weightBar(w) {
+      const pct = Math.min(100, Math.round(w * 100));
+      const color = pct > 80 ? "bg-green-400" : pct > 50 ? "bg-yellow-400" : "bg-red-400";
+      return `<div class="flex items-center gap-2 justify-end">
+        <div class="w-16 bg-gray-100 rounded-full h-1.5 overflow-hidden">
+          <div class="${color} h-1.5 rounded-full" style="width:${pct}%"></div>
+        </div>
+        <span class="w-10 text-right tabular-nums">${w}</span>
+      </div>`;
+    }
+
+    function fillTable(tbodyId, rows, cols) {
+      const tb = document.getElementById(tbodyId);
+      rows.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.className = "border-b border-gray-50 last:border-0";
+        tr.innerHTML = cols.map((c, i) => {
+          const val = r[c];
+          const align = i === 0 ? "text-left" : "text-right";
+          const content = c === "avg_weight" ? weightBar(val) : val;
+          return `<td class="py-1.5 ${align} text-gray-700">${content}</td>`;
+        }).join("");
+        tb.appendChild(tr);
+      });
+    }
+
+    async function load() {
+      const data = await fetch("/api/stats").then(r => r.json());
+
+      fillTable("words_cefr",   data.words.by_cefr,    ["cefr", "count", "avg_weight"]);
+      fillTable("words_domain", data.words.by_domain,  ["domain", "count", "avg_weight"]);
+      fillTable("grammar_cefr", data.grammar.by_cefr,  ["cefr", "count", "avg_weight"]);
+      fillTable("newwords_cefr", data.newwords.by_cefr, ["cefr", "count"]);
+
+      const tfoot = document.getElementById("newwords_total");
+      tfoot.innerHTML = `<td class="pt-2 text-gray-500">Total</td><td class="pt-2 text-right text-gray-500">${data.newwords.total}</td>`;
+    }
+
+    async function resetWeights() {
+      const btn = document.getElementById("reset_btn");
+      btn.disabled = true;
+      btn.textContent = "Resetting…";
+
+      const result = await fetch("/api/refresh-weights", { method: "POST" }).then(r => r.json());
+
+      const parts = Object.entries(result.reset).map(([db, n]) => `${db}: ${n} rows`).join(" · ");
+      showToast("Weights reset — " + parts);
+
+      // reload tables
+      document.querySelectorAll("tbody").forEach(tb => tb.innerHTML = "");
+      document.getElementById("newwords_total").innerHTML = "";
+      await load();
+
+      btn.disabled = false;
+      btn.textContent = "Reset All Weights";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3000);
+    }
+
+    load();
+  </script>
+</body>
+</html>
