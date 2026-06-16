@@ -95,15 +95,6 @@
             <div id="grammar_list" class="px-4 pb-4 space-y-3"></div>
           </details>
 
-          <!-- Vocabulary Review (shown after submission) -->
-          <details id="vocab_section" class="border-t border-gray-100">
-            <summary class="px-4 py-2.5 flex items-center justify-between cursor-pointer select-none hover:bg-gray-50 list-none">
-              <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Vocabulary Review</span>
-              <span id="vocab_count_badge" class="text-xs text-gray-400"></span>
-            </summary>
-            <div id="vocab_content" class="px-4 pb-4"></div>
-          </details>
-
         </div>
 
       </div><!-- /scrollable -->
@@ -132,6 +123,14 @@
   <!-- Selection popup -->
   <div id="sel_popup" class="hidden fixed z-50 bg-gray-900 rounded-lg shadow-2xl flex gap-0.5 p-1"
     style="pointer-events:auto">
+    <button id="boost_btn" onclick="triggerBoost()"
+      class="hidden items-center gap-1.5 px-3 py-1.5 text-white text-xs font-medium hover:bg-gray-700 rounded-md transition-colors">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M5 10l7-7m0 0l7 7m-7-7v18"/>
+      </svg>
+      Boost
+    </button>
     <button onclick="triggerExplain()"
       class="flex items-center gap-1.5 px-3 py-1.5 text-white text-xs font-medium hover:bg-gray-700 rounded-md transition-colors">
       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -150,6 +149,9 @@
     </button>
   </div>
 
+  <!-- Boost toast -->
+  <div id="boost_toast" class="hidden fixed bottom-6 left-6 z-50 px-4 py-2 rounded-lg shadow-lg text-sm font-medium text-white transition-all"></div>
+
   <script src="/static/app.js"></script>
   <script>
     const slug      = window.location.pathname.split("/").pop();
@@ -161,8 +163,6 @@
     let questions    = [];
     let userAnswers  = {};
     let grammarPoints = [];
-    let vocabWords    = [];
-    let pendingDecay  = {};
 
     // ── Load passage ──────────────────────────────────────────────────────────
 
@@ -204,7 +204,7 @@
 
         if (cachedResults) {
           renderResults(JSON.parse(cachedResults));
-          fetchGrammarAndVocab();
+          fetchGrammar();
           return;
         }
 
@@ -294,7 +294,7 @@
 
         localStorage.setItem(QA_RES_KEY, JSON.stringify(result));
         renderResults(result);
-        fetchGrammarAndVocab();
+        fetchGrammar();
       } catch (err) {
         alert("Grading failed. Please try again.");
         btn.disabled    = false;
@@ -354,10 +354,7 @@
       localStorage.removeItem(QA_ANS_KEY);
       userAnswers   = {};
       grammarPoints = [];
-      vocabWords    = [];
-      pendingDecay  = {};
-      document.getElementById("grammar_list").innerHTML  = "";
-      document.getElementById("vocab_content").innerHTML = "";
+      document.getElementById("grammar_list").innerHTML = "";
 
       document.getElementById("qa_results").classList.add("hidden");
       document.getElementById("qa_list").classList.add("hidden");
@@ -420,6 +417,11 @@
       }
 
       currentSel = sel.toString().trim();
+
+      const isSingleWord = currentSel.split(/\s+/).length === 1;
+      const boostBtn = document.getElementById("boost_btn");
+      boostBtn.classList.toggle("hidden", !isSingleWord);
+      boostBtn.classList.toggle("flex", isSingleWord);
 
       const rect = sel.getRangeAt(0).getBoundingClientRect();
       const midX = rect.left + rect.width / 2;
@@ -573,17 +575,47 @@
         .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    // ── Grammar & Vocab fetch ─────────────────────────────────────────────────
+    // ── Grammar fetch ─────────────────────────────────────────────────────────
 
-    function fetchGrammarAndVocab() {
-      // Fire independently so vocab (fast) renders without waiting for grammar (AI call)
-      fetch(`/api/passages/${slug}/vocab`).then(r => r.json())
-        .then(data => { vocabWords = data.words || []; renderVocabSection(); })
-        .catch(() => {});
-
+    function fetchGrammar() {
       fetch(`/api/passages/${slug}/grammar`).then(r => r.json())
         .then(data => { grammarPoints = data.grammar_points || []; renderGrammarSection(); })
         .catch(() => {});
+    }
+
+    // ── Boost ─────────────────────────────────────────────────────────────────
+
+    async function triggerBoost() {
+      const word = currentSel.trim();
+      hidePopup();
+      if (!word || word.split(/\s+/).length > 1) return;
+
+      showBoostToast("Boosting…", "gray");
+
+      const data = await fetch("/api/words/boost", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ word }),
+      }).then(r => r.json()).catch(() => null);
+
+      if (!data) {
+        showBoostToast("Error", "red"); return;
+      }
+      if (data.found) {
+        showBoostToast(`↑ ${data.base_form} boosted`, "green");
+      } else {
+        showBoostToast(`"${escHtml(word)}" not in vocab`, "gray");
+      }
+    }
+
+    function showBoostToast(msg, color = "green") {
+      const el = document.getElementById("boost_toast");
+      const bg = color === "green" ? "bg-green-600" : color === "red" ? "bg-red-500" : "bg-gray-600";
+      el.className = `fixed bottom-6 left-6 z-50 px-4 py-2 rounded-lg shadow-lg text-sm font-medium text-white ${bg}`;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add("hidden"), 2000);
     }
 
     // ── Grammar rendering ─────────────────────────────────────────────────────
@@ -637,127 +669,6 @@
         `;
         list.appendChild(card);
       });
-    }
-
-    // ── Vocabulary Review rendering ───────────────────────────────────────────
-
-    function miniWeightBar(w) {
-      const pct   = Math.min(100, Math.round(w / 1.25 * 100));
-      const color = w >= 0.8 ? "bg-green-400" : w >= 0.5 ? "bg-yellow-400" : "bg-red-400";
-      return `<div class="flex items-center gap-1.5 justify-end">
-        <div class="w-12 bg-gray-100 rounded-full h-1.5 overflow-hidden">
-          <div class="${color} h-1.5 rounded-full" style="width:${pct}%"></div>
-        </div>
-        <span class="w-8 text-right tabular-nums text-gray-500">${w}</span>
-      </div>`;
-    }
-
-    function vocabRow(w) {
-      return `<tr class="border-b border-gray-50 last:border-0">
-        <td class="py-1.5 text-xs text-gray-700 font-medium">${escHtml(w.word)}</td>
-        <td class="py-1.5 text-xs text-gray-400">${w.cefr}</td>
-        <td class="py-1.5 text-right" id="vw_${w.id}_${w.db}">${miniWeightBar(w.weight)}</td>
-        <td class="py-1.5 text-right">
-          <div class="flex items-center justify-end gap-1">
-            <button onclick="toggleDecay(${w.id},'${w.db}','heavy')" id="heavy_${w.id}_${w.db}"
-              class="px-1.5 py-0.5 text-xs rounded border border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-500 transition-colors">
-              Heavy
-            </button>
-            <button onclick="toggleDecay(${w.id},'${w.db}','boost')" id="boost_${w.id}_${w.db}"
-              class="px-1.5 py-0.5 text-xs rounded border border-gray-200 text-gray-400 hover:border-green-300 hover:text-green-600 transition-colors">
-              Boost
-            </button>
-          </div>
-        </td>
-      </tr>`;
-    }
-
-    function renderVocabSection() {
-      const section = document.getElementById("vocab_section");
-      const content = document.getElementById("vocab_content");
-      const badge   = document.getElementById("vocab_count_badge");
-
-      content.innerHTML = "";
-      pendingDecay = {};
-
-      if (!vocabWords.length) { badge.textContent = ""; return; }
-
-      badge.textContent = `${vocabWords.length} words`;
-      section.setAttribute("open", "");
-
-      content.innerHTML = `
-        <table class="w-full">
-          <thead><tr class="text-xs text-gray-400 border-b border-gray-100">
-            <th class="text-left pb-2 font-medium">Word</th>
-            <th class="text-left pb-2 font-medium">CEFR</th>
-            <th class="text-right pb-2 font-medium">Weight</th>
-            <th class="text-right pb-2 font-medium">Action</th>
-          </tr></thead>
-          <tbody id="vocab_tbody">${vocabWords.map(w => vocabRow(w)).join("")}</tbody>
-        </table>
-        <div class="mt-3 flex justify-end">
-          <button id="apply_decay_btn" onclick="applyDecay()" disabled
-            class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
-            Apply Changes
-          </button>
-        </div>
-      `;
-    }
-
-    function toggleDecay(id, db, action) {
-      const key      = `${id}_${db}`;
-      const current  = pendingDecay[key];
-      const heavyBtn = document.getElementById(`heavy_${id}_${db}`);
-      const boostBtn = document.getElementById(`boost_${id}_${db}`);
-
-      const baseHeavy = "px-1.5 py-0.5 text-xs rounded border transition-colors";
-      const baseBoost = "px-1.5 py-0.5 text-xs rounded border transition-colors";
-
-      if (current && current.action === action) {
-        delete pendingDecay[key];
-        heavyBtn.className = `${baseHeavy} border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-500`;
-        boostBtn.className = `${baseBoost} border-gray-200 text-gray-400 hover:border-green-300 hover:text-green-600`;
-      } else {
-        pendingDecay[key] = { id, db, action };
-        heavyBtn.className = `${baseHeavy} ${action === "heavy" ? "border-red-400 text-red-600" : "border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-500"}`;
-        boostBtn.className = `${baseBoost} ${action === "boost" ? "border-green-500 text-green-600" : "border-gray-200 text-gray-400 hover:border-green-300 hover:text-green-600"}`;
-      }
-
-      document.getElementById("apply_decay_btn").disabled = Object.keys(pendingDecay).length === 0;
-    }
-
-    async function applyDecay() {
-      const btn = document.getElementById("apply_decay_btn");
-      btn.disabled    = true;
-      btn.textContent = "Applying…";
-
-      const entries = Object.values(pendingDecay);
-      const heavy = entries.filter(x => x.action === "heavy").map(x => ({ id: x.id, db: x.db }));
-      const boost = entries.filter(x => x.action === "boost").map(x => ({ id: x.id, db: x.db }));
-
-      try {
-        await fetch(`/api/passages/${slug}/apply-decay`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ heavy, boost }),
-        });
-
-        const fresh = await fetch(`/api/passages/${slug}/vocab`).then(r => r.json());
-        vocabWords   = fresh.words || [];
-        pendingDecay = {};
-
-        const tbody = document.getElementById("vocab_tbody");
-        if (tbody) tbody.innerHTML = vocabWords.map(w => vocabRow(w)).join("");
-
-        btn.textContent = "Applied!";
-        setTimeout(() => {
-          btn.textContent = "Apply Changes";
-          btn.disabled    = true;
-        }, 2000);
-      } catch {
-        btn.textContent = "Apply Changes";
-        btn.disabled    = false;
-      }
     }
 
     // ── Init ──────────────────────────────────────────────────────────────────

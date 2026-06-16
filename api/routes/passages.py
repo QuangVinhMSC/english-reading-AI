@@ -71,6 +71,41 @@ class ApplyDecayRequest(BaseModel):
     boost: list[WordRef] = []
 
 
+class BoostRequest(BaseModel):
+    word: str
+
+
+@router.post("/words/boost")
+async def boost_word(req: BoostRequest):
+    word = req.word.strip().lower()
+    base = lemmatize(word)
+    candidates = list({word, base})
+    for db_name in ("words", "newwords"):
+        conn = sqlite3.connect(BASE / f"{db_name}.db")
+        try:
+            ph = ",".join("?" * len(candidates))
+            row = conn.execute(
+                f"SELECT id, word, weight FROM words WHERE word IN ({ph}) LIMIT 1",
+                candidates,
+            ).fetchone()
+            if row:
+                wid, matched, old_weight = row
+                new_weight = min(old_weight * 1.25, 1.25)
+                conn.execute("UPDATE words SET weight = ? WHERE id = ?", (new_weight, wid))
+                conn.commit()
+                return {
+                    "found": True,
+                    "input": req.word,
+                    "base_form": base,
+                    "matched": matched,
+                    "new_weight": round(new_weight, 4),
+                    "db": db_name,
+                }
+        finally:
+            conn.close()
+    return {"found": False, "input": req.word, "base_form": base}
+
+
 @router.post("/passages/{slug}/apply-decay")
 async def apply_decay(slug: str, req: ApplyDecayRequest):
     if not (PASSAGES_DIR / f"{slug}.txt").exists():
