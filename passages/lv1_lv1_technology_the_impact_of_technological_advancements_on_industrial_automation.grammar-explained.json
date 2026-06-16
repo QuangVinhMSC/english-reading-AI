@@ -1,0 +1,27 @@
+{
+  "grammar_points": [
+    {
+      "id": 73,
+      "name": "too ADJ a/an NOUN",
+      "level": "B2",
+      "category": "Adjective phrase",
+      "explanation": "This structure is used to express that something has an excessive amount of a quality, often implying a negative consequence.",
+      "form": "too + adjective + a/an + noun",
+      "when_to_use": "Use this structure in both spoken and written English to emphasize that something is excessively characterized by a certain quality.",
+      "common_mistakes": "Learners often omit the article 'a/an' or incorrectly place it before 'too'.",
+      "example": "However, these changes can make some workers anxious."
+    },
+    {
+      "id": 322,
+      "name": "MODAL/AUX: would",
+      "level": "B1",
+      "category": "Modal verbs",
+      "explanation": "'Would' is a modal verb used to talk about hypothetical situations, polite requests, or future in the past.",
+      "form": "subject + would + base verb",
+      "when_to_use": "Use 'would' in formal and informal contexts to discuss unreal situations, make polite offers, or describe past intentions.",
+      "common_mistakes": "Learners sometimes use 'would' in place of 'will' for definite future events.",
+      "example": "The impact is clear: companies can increase output and reduce costs."
+    }
+  ],
+  "slug": "lv1_lv1_technology_the_impact_of_technological_advancements_on_industrial_automation"
+}

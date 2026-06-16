@@ -218,7 +218,11 @@ Candidate grammar structures — select 1 or 2 that best suit the topic:
 
 Length: {word_count} words
 Style: IELTS Academic Reading
-Paragraphs: A-H.
+Paragraph organization:
+- Structure the passage naturally based on its length and content.
+- Short passages may consist of a single paragraph.
+- Longer passages may contain multiple paragraphs.
+- If there is more than one paragraph, label them A, B, C, ... sequentially.
 
 Return ONLY valid JSON:
 {{"passage": "<passage text>", "grammar_ids": [<id>, ...]}}"""
@@ -553,6 +557,10 @@ def run_pipeline(config: PipelineConfig, on_step: StepCallback = _default_on_ste
 
         # 9. Save
         path = save(final_passage, config.grammar_level, config.vocabulary_level, domain_name, topic)
+        (path.parent / f"{path.stem}.grammar.json").write_text(
+            json.dumps({"slug": path.stem, "grammar_ids": grammar_ids}, ensure_ascii=False),
+            encoding="utf-8",
+        )
         on_step(9, TOTAL_STEPS, "Saved", path.name,
                 passage=final_passage,
                 slug=path.stem,

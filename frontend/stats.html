@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Stats — IELTS Generator</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .score-ring { transform: rotate(-90deg); transform-origin: 50% 50%; }
+  </style>
 </head>
 <body class="bg-gray-50 min-h-screen">
 
@@ -26,6 +29,66 @@
 
     <div id="toast" class="hidden fixed top-5 right-5 bg-green-600 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg z-50"></div>
 
+    <!-- Coverage donuts -->
+    <div class="grid grid-cols-2 gap-6 mb-6">
+
+      <!-- Vocabulary Coverage -->
+      <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <h2 class="font-semibold text-gray-700 text-sm mb-4">Vocabulary Coverage</h2>
+        <div class="flex items-center gap-6">
+          <div class="relative shrink-0">
+            <svg width="80" height="80" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e5e7eb" stroke-width="3"/>
+              <circle id="vocab_ring" cx="18" cy="18" r="15.9" fill="none" stroke="#6366f1"
+                stroke-width="3" stroke-linecap="round" stroke-dasharray="0,100" class="score-ring"/>
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <span id="vocab_pct" class="text-sm font-bold text-gray-800">–</span>
+            </div>
+          </div>
+          <div class="space-y-2 text-sm">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0"></span>
+              <span class="text-gray-500">Appeared <strong id="vocab_appeared" class="text-gray-800 ml-1">–</strong></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-gray-200 shrink-0"></span>
+              <span class="text-gray-500">Not yet <strong id="vocab_not_yet" class="text-gray-800 ml-1">–</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grammar Coverage -->
+      <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <h2 class="font-semibold text-gray-700 text-sm mb-4">Grammar Coverage</h2>
+        <div class="flex items-center gap-6">
+          <div class="relative shrink-0">
+            <svg width="80" height="80" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e5e7eb" stroke-width="3"/>
+              <circle id="grammar_ring" cx="18" cy="18" r="15.9" fill="none" stroke="#10b981"
+                stroke-width="3" stroke-linecap="round" stroke-dasharray="0,100" class="score-ring"/>
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <span id="grammar_pct" class="text-sm font-bold text-gray-800">–</span>
+            </div>
+          </div>
+          <div class="space-y-2 text-sm">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+              <span class="text-gray-500">Appeared <strong id="grammar_appeared" class="text-gray-800 ml-1">–</strong></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-gray-200 shrink-0"></span>
+              <span class="text-gray-500">Not yet <strong id="grammar_not_yet" class="text-gray-800 ml-1">–</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /donuts -->
+
+    <!-- Detail tables -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
       <!-- words.db by CEFR -->
@@ -35,19 +98,21 @@
           <thead><tr class="text-xs text-gray-400 border-b border-gray-100">
             <th class="text-left pb-2">Level</th>
             <th class="text-right pb-2">Count</th>
+            <th class="text-right pb-2">% Seen</th>
             <th class="text-right pb-2">Avg Weight</th>
           </tr></thead>
           <tbody id="words_cefr"></tbody>
         </table>
       </div>
 
-      <!-- grammar.db by CEFR -->
+      <!-- grammar.db by CEFR + newwords -->
       <div class="bg-white rounded-xl border border-gray-200 p-5">
         <h2 class="font-semibold text-gray-700 text-sm mb-3">grammar.db — by CEFR</h2>
         <table class="w-full text-sm">
           <thead><tr class="text-xs text-gray-400 border-b border-gray-100">
             <th class="text-left pb-2">Level</th>
             <th class="text-right pb-2">Count</th>
+            <th class="text-right pb-2">% Seen</th>
             <th class="text-right pb-2">Avg Weight</th>
           </tr></thead>
           <tbody id="grammar_cefr"></tbody>
@@ -71,6 +136,7 @@
           <thead><tr class="text-xs text-gray-400 border-b border-gray-100">
             <th class="text-left pb-2">Domain</th>
             <th class="text-right pb-2">Count</th>
+            <th class="text-right pb-2">% Seen</th>
             <th class="text-right pb-2">Avg W</th>
           </tr></thead>
           <tbody id="words_domain"></tbody>
@@ -82,14 +148,33 @@
 
   <script src="/static/app.js"></script>
   <script>
+    const CIRC = 2 * Math.PI * 15.9;
+
+    function fillDonut(ringId, pctId, appeared, total) {
+      const pct = total ? Math.round(appeared / total * 100) : 0;
+      const dash = (pct / 100) * CIRC;
+      document.getElementById(ringId).setAttribute("stroke-dasharray", `${dash.toFixed(1)},${CIRC.toFixed(1)}`);
+      document.getElementById(pctId).textContent = `${pct}%`;
+    }
+
     function weightBar(w) {
-      const pct = Math.min(100, Math.round(w * 100));
-      const color = pct > 80 ? "bg-green-400" : pct > 50 ? "bg-yellow-400" : "bg-red-400";
+      const pct = Math.min(100, Math.round(w / 1.25 * 100));
+      const color = w >= 0.8 ? "bg-green-400" : w >= 0.5 ? "bg-yellow-400" : "bg-red-400";
       return `<div class="flex items-center gap-2 justify-end">
-        <div class="w-16 bg-gray-100 rounded-full h-1.5 overflow-hidden">
+        <div class="w-14 bg-gray-100 rounded-full h-1.5 overflow-hidden">
           <div class="${color} h-1.5 rounded-full" style="width:${pct}%"></div>
         </div>
         <span class="w-10 text-right tabular-nums">${w}</span>
+      </div>`;
+    }
+
+    function appearedBar(pct) {
+      const color = pct >= 60 ? "bg-green-400" : pct >= 30 ? "bg-yellow-400" : "bg-red-400";
+      return `<div class="flex items-center gap-2 justify-end">
+        <div class="w-14 bg-gray-100 rounded-full h-1.5 overflow-hidden">
+          <div class="${color} h-1.5 rounded-full" style="width:${pct}%"></div>
+        </div>
+        <span class="w-9 text-right tabular-nums text-gray-500">${pct}%</span>
       </div>`;
     }
 
@@ -101,7 +186,9 @@
         tr.innerHTML = cols.map((c, i) => {
           const val = r[c];
           const align = i === 0 ? "text-left" : "text-right";
-          const content = c === "avg_weight" ? weightBar(val) : val;
+          const content = c === "avg_weight"   ? weightBar(val)
+                        : c === "appeared_pct" ? appearedBar(val)
+                        : val;
           return `<td class="py-1.5 ${align} text-gray-700">${content}</td>`;
         }).join("");
         tb.appendChild(tr);
@@ -111,9 +198,19 @@
     async function load() {
       const data = await fetch("/api/stats").then(r => r.json());
 
-      fillTable("words_cefr",   data.words.by_cefr,    ["cefr", "count", "avg_weight"]);
-      fillTable("words_domain", data.words.by_domain,  ["domain", "count", "avg_weight"]);
-      fillTable("grammar_cefr", data.grammar.by_cefr,  ["cefr", "count", "avg_weight"]);
+      // Donuts
+      const s = data.summary;
+      fillDonut("vocab_ring",   "vocab_pct",   s.vocab_appeared,   s.vocab_total);
+      fillDonut("grammar_ring", "grammar_pct", s.grammar_appeared, s.grammar_total);
+      document.getElementById("vocab_appeared").textContent   = s.vocab_appeared.toLocaleString();
+      document.getElementById("vocab_not_yet").textContent    = (s.vocab_total - s.vocab_appeared).toLocaleString();
+      document.getElementById("grammar_appeared").textContent = s.grammar_appeared;
+      document.getElementById("grammar_not_yet").textContent  = s.grammar_total - s.grammar_appeared;
+
+      // Tables
+      fillTable("words_cefr",   data.words.by_cefr,   ["cefr",   "count", "appeared_pct", "avg_weight"]);
+      fillTable("words_domain", data.words.by_domain, ["domain", "count", "appeared_pct", "avg_weight"]);
+      fillTable("grammar_cefr", data.grammar.by_cefr, ["cefr",   "count", "appeared_pct", "avg_weight"]);
       fillTable("newwords_cefr", data.newwords.by_cefr, ["cefr", "count"]);
 
       const tfoot = document.getElementById("newwords_total");
@@ -126,11 +223,9 @@
       btn.textContent = "Resetting…";
 
       const result = await fetch("/api/refresh-weights", { method: "POST" }).then(r => r.json());
-
       const parts = Object.entries(result.reset).map(([db, n]) => `${db}: ${n} rows`).join(" · ");
       showToast("Weights reset — " + parts);
 
-      // reload tables
       document.querySelectorAll("tbody").forEach(tb => tb.innerHTML = "");
       document.getElementById("newwords_total").innerHTML = "";
       await load();

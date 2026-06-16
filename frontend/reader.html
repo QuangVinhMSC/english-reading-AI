@@ -36,74 +36,77 @@
       <div id="p_text" class="p-5 text-gray-700 text-sm leading-8 space-y-4 select-text cursor-text"></div>
     </div>
 
-    <!-- CENTER: Translation -->
+    <!-- CENTER: Q&A -->
     <div class="panel w-[32%] bg-white border-r border-gray-200">
+      <!-- Header -->
       <div class="px-4 py-3 border-b border-gray-100 shrink-0 flex items-center justify-between">
         <div>
-          <h3 class="font-semibold text-gray-700 text-sm">My Vietnamese Translation</h3>
-          <p class="text-xs text-gray-400 mt-0.5">Translate the passage, then click Evaluate</p>
+          <h3 class="font-semibold text-gray-700 text-sm">Reading Questions</h3>
+          <p id="qa_progress" class="text-xs text-gray-400 mt-0.5">Loading…</p>
         </div>
-        <button id="eval_btn" onclick="evaluateTranslation()"
+        <button id="submit_btn" onclick="submitAnswers()" disabled
           class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0">
-          Evaluate
+          Submit
         </button>
       </div>
 
-      <textarea id="translation" oninput="saveTranslation()"
-        class="flex-1 p-4 resize-none focus:outline-none text-sm text-gray-700 placeholder-gray-300 leading-7"
-        placeholder="Viết bản dịch tiếng Việt của bạn ở đây…"></textarea>
+      <!-- Scrollable content -->
+      <div class="flex-1 overflow-y-auto">
 
-      <!-- Evaluation results -->
-      <div id="eval_results" class="hidden border-t border-gray-100 overflow-y-auto shrink-0 max-h-[55%]">
-
-        <!-- Score header -->
-        <div id="score_header" class="flex items-center gap-4 p-4 border-b border-gray-100">
-          <div class="relative shrink-0">
-            <svg width="64" height="64" viewBox="0 0 36 36">
-              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e5e7eb" stroke-width="3"/>
-              <circle id="score_ring" cx="18" cy="18" r="15.9" fill="none" stroke-width="3"
-                stroke-linecap="round" stroke-dasharray="0,100" class="score-ring transition-all duration-700"/>
-            </svg>
-            <span id="score_num" class="absolute inset-0 flex items-center justify-center text-sm font-bold text-gray-800"></span>
-          </div>
-          <div class="min-w-0">
-            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Comprehension Score</p>
-            <p id="score_label" class="text-xs text-gray-500 mt-0.5"></p>
-          </div>
+        <!-- Loading state -->
+        <div id="qa_loading" class="flex flex-col items-center justify-center h-48 text-gray-400">
+          <div class="w-6 h-6 border-2 border-blue-400 border-t-transparent rounded-full animate-spin mb-3"></div>
+          <p class="text-xs">Generating questions…</p>
         </div>
 
-        <!-- Detail sections -->
-        <div class="p-4 space-y-3 text-sm">
-          <div>
-            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Ý chính</p>
-            <p id="r_main" class="text-gray-700 leading-relaxed"></p>
+        <!-- Questions list -->
+        <div id="qa_list" class="hidden p-4 space-y-5"></div>
+
+        <!-- Results -->
+        <div id="qa_results" class="hidden">
+          <!-- Score summary -->
+          <div class="flex items-center gap-4 p-4 border-b border-gray-100">
+            <div class="relative shrink-0">
+              <svg width="64" height="64" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e5e7eb" stroke-width="3"/>
+                <circle id="qa_score_ring" cx="18" cy="18" r="15.9" fill="none" stroke-width="3"
+                  stroke-linecap="round" stroke-dasharray="0,100" class="score-ring transition-all duration-700"/>
+              </svg>
+              <span id="qa_score_num" class="absolute inset-0 flex items-center justify-center text-sm font-bold text-gray-800"></span>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Your Score</p>
+              <p id="qa_score_label" class="text-xs text-gray-500 mt-0.5"></p>
+              <button onclick="resetQuiz()"
+                class="mt-1.5 text-xs text-blue-500 hover:text-blue-700 underline">
+                Try Again
+              </button>
+            </div>
           </div>
-          <div>
-            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Chi tiết</p>
-            <p id="r_detail" class="text-gray-700 leading-relaxed"></p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Hàm ý</p>
-            <p id="r_implied" class="text-gray-700 leading-relaxed"></p>
-          </div>
-          <div id="r_missing_wrap" class="hidden">
-            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Khái niệm bị bỏ sót</p>
-            <div id="r_missing" class="flex flex-wrap gap-1.5"></div>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Nhận xét</p>
-            <p id="r_feedback" class="text-gray-700 leading-relaxed"></p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Gợi ý cải thiện</p>
-            <p id="r_suggestions" class="text-gray-700 leading-relaxed"></p>
-          </div>
-          <div id="r_miswords_wrap" class="hidden">
-            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Từ vựng chưa nắm</p>
-            <div id="r_miswords" class="flex flex-wrap gap-1.5"></div>
-          </div>
+          <!-- Per-question results -->
+          <div id="qa_results_list" class="p-4 space-y-4"></div>
+
+          <!-- Grammar Points (shown after submission) -->
+          <details id="grammar_section" class="border-t border-gray-100">
+            <summary class="px-4 py-2.5 flex items-center justify-between cursor-pointer select-none hover:bg-gray-50 list-none">
+              <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Grammar in This Passage</span>
+              <span id="grammar_count_badge" class="text-xs text-gray-400"></span>
+            </summary>
+            <div id="grammar_list" class="px-4 pb-4 space-y-3"></div>
+          </details>
+
+          <!-- Vocabulary Review (shown after submission) -->
+          <details id="vocab_section" class="border-t border-gray-100">
+            <summary class="px-4 py-2.5 flex items-center justify-between cursor-pointer select-none hover:bg-gray-50 list-none">
+              <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Vocabulary Review</span>
+              <span id="vocab_count_badge" class="text-xs text-gray-400"></span>
+            </summary>
+            <div id="vocab_content" class="px-4 pb-4"></div>
+          </details>
+
         </div>
-      </div>
+
+      </div><!-- /scrollable -->
     </div>
 
     <!-- RIGHT: Explanation -->
@@ -149,10 +152,17 @@
 
   <script src="/static/app.js"></script>
   <script>
-    const slug     = window.location.pathname.split("/").pop();
-    const STORE_KEY = `ielts_translation_${slug}`;
-    let passageText = "";
-    let currentSel  = "";
+    const slug      = window.location.pathname.split("/").pop();
+    const QA_ANS_KEY = `qa_answers_${slug}`;
+    const QA_RES_KEY = `qa_results_${slug}`;
+
+    let passageText  = "";
+    let currentSel   = "";
+    let questions    = [];
+    let userAnswers  = {};
+    let grammarPoints = [];
+    let vocabWords    = [];
+    let pendingDecay  = {};
 
     // ── Load passage ──────────────────────────────────────────────────────────
 
@@ -181,10 +191,215 @@
         }
         textEl.appendChild(p);
       });
+    }
 
-      // Restore saved translation
-      const saved = localStorage.getItem(STORE_KEY);
-      if (saved) document.getElementById("translation").value = saved;
+    // ── Load / generate questions ─────────────────────────────────────────────
+
+    async function loadQuestions() {
+      const cachedResults = localStorage.getItem(QA_RES_KEY);
+
+      try {
+        const data = await fetch(`/api/passages/${slug}/questions`, { method: "POST" }).then(r => r.json());
+        questions = data.questions || [];
+
+        if (cachedResults) {
+          renderResults(JSON.parse(cachedResults));
+          fetchGrammarAndVocab();
+          return;
+        }
+
+        const savedAnswers = localStorage.getItem(QA_ANS_KEY);
+        if (savedAnswers) userAnswers = JSON.parse(savedAnswers);
+
+        renderQuestions();
+      } catch (err) {
+        document.getElementById("qa_loading").innerHTML =
+          `<p class="text-xs text-red-400 p-4">Failed to load questions. Please reload.</p>`;
+      }
+    }
+
+    // ── Render questions ──────────────────────────────────────────────────────
+
+    function renderQuestions() {
+      const list = document.getElementById("qa_list");
+      list.innerHTML = "";
+
+      questions.forEach(q => {
+        const div = document.createElement("div");
+        div.className = "space-y-2 pb-4 border-b border-gray-100 last:border-0";
+        div.innerHTML = `
+          <p class="text-xs font-semibold text-indigo-400 uppercase tracking-wide">${typeLabel(q.type)}</p>
+          <p class="text-sm text-gray-800 leading-relaxed">${q.id}. ${q.question}</p>
+          <div id="q_input_${q.id}">${renderInput(q)}</div>
+        `;
+        list.appendChild(div);
+      });
+
+      document.getElementById("qa_loading").classList.add("hidden");
+      document.getElementById("qa_list").classList.remove("hidden");
+      updateProgress();
+    }
+
+    function renderInput(q) {
+      const saved = userAnswers[q.id] || "";
+
+      if (q.options) {
+        return q.options.map(opt => {
+          const isTFNG = ["True", "False", "Not Given"].includes(opt);
+          const val    = isTFNG ? opt : opt.charAt(0);
+          const checked = saved === val ? "checked" : "";
+          return `<label class="flex items-start gap-2 cursor-pointer py-0.5 group">
+            <input type="radio" name="q${q.id}" value="${val}" ${checked}
+              onchange="recordAnswer(${q.id}, this.value)"
+              class="mt-0.5 shrink-0 accent-blue-600">
+            <span class="text-sm text-gray-700 group-hover:text-gray-900">${opt}</span>
+          </label>`;
+        }).join("");
+      }
+
+      const safeVal = saved.replace(/"/g, "&quot;");
+      return `<input type="text" value="${safeVal}"
+        placeholder="Type your answer…"
+        oninput="recordAnswer(${q.id}, this.value)"
+        class="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-700
+               focus:outline-none focus:border-blue-400 transition-colors">`;
+    }
+
+    function recordAnswer(qid, val) {
+      userAnswers[qid] = val.trim();
+      localStorage.setItem(QA_ANS_KEY, JSON.stringify(userAnswers));
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answered = questions.filter(q => userAnswers[q.id] && userAnswers[q.id].trim()).length;
+      const total    = questions.length;
+      document.getElementById("qa_progress").textContent = `${answered} / ${total} answered`;
+      document.getElementById("submit_btn").disabled = answered < total;
+    }
+
+    // ── Submit & grade ────────────────────────────────────────────────────────
+
+    async function submitAnswers() {
+      const btn = document.getElementById("submit_btn");
+      btn.disabled    = true;
+      btn.textContent = "Grading…";
+
+      try {
+        const result = await fetch(`/api/passages/${slug}/evaluate-answers`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ answers: userAnswers }),
+        }).then(r => r.json());
+
+        localStorage.setItem(QA_RES_KEY, JSON.stringify(result));
+        renderResults(result);
+        fetchGrammarAndVocab();
+      } catch (err) {
+        alert("Grading failed. Please try again.");
+        btn.disabled    = false;
+        btn.textContent = "Submit";
+      }
+    }
+
+    // ── Render results ────────────────────────────────────────────────────────
+
+    function renderResults(result) {
+      const score = result.percent;
+      const circ  = 2 * Math.PI * 15.9;
+      const dash  = (score / 100) * circ;
+      const color = score >= 80 ? "#22c55e" : score >= 60 ? "#f59e0b" : "#ef4444";
+      const label = score >= 80 ? "Excellent!" : score >= 60 ? "Good effort!" : "Keep practising!";
+
+      document.getElementById("qa_score_ring").setAttribute("stroke-dasharray", `${dash.toFixed(1)},${circ.toFixed(1)}`);
+      document.getElementById("qa_score_ring").setAttribute("stroke", color);
+      document.getElementById("qa_score_num").textContent = `${result.score}/${result.total}`;
+      document.getElementById("qa_score_label").style.color = color;
+      document.getElementById("qa_score_label").textContent = `${score}% — ${label}`;
+
+      const resList = document.getElementById("qa_results_list");
+      resList.innerHTML = result.results.map(r => {
+        const q       = questions.find(q => q.id === r.id) || {};
+        const border  = r.correct ? "border-green-400" : "border-red-400";
+        const icon    = r.correct
+          ? `<span class="text-green-600 font-bold mr-1">✓</span>`
+          : `<span class="text-red-500 font-bold mr-1">✗</span>`;
+        const wrong   = !r.correct ? `
+          <p class="text-xs text-red-500 mt-1">Your answer: <em>${r.user_answer || "(none)"}</em></p>
+          <p class="text-xs text-green-700">Correct: <strong>${r.correct_answer}</strong></p>` : "";
+
+        const explanationHtml = boldQuote(r.explanation || "", r.quote || "");
+        const quoteBlock = (r.quote && !r.explanation.includes(r.quote.slice(0, 20)))
+          ? `<p class="text-xs text-gray-600 bg-amber-50 border-l-2 border-amber-300 pl-2 py-1 mt-1 italic leading-relaxed"><strong class="not-italic font-semibold text-amber-800">Evidence:</strong> "…${r.quote}…"</p>`
+          : "";
+
+        return `<div class="border-l-2 ${border} pl-3 space-y-1">
+          <p class="text-xs font-semibold text-indigo-400 uppercase tracking-wide">${typeLabel(q.type || "")}</p>
+          <p class="text-sm text-gray-800 leading-relaxed">${icon}${r.id}. ${q.question || ""}</p>
+          ${wrong}
+          <p class="text-xs text-gray-500 leading-relaxed bg-gray-50 rounded p-2 mt-1">${explanationHtml}</p>
+          ${quoteBlock}
+        </div>`;
+      }).join("");
+
+      document.getElementById("qa_loading").classList.add("hidden");
+      document.getElementById("qa_list").classList.add("hidden");
+      document.getElementById("submit_btn").classList.add("hidden");
+      document.getElementById("qa_results").classList.remove("hidden");
+      document.getElementById("qa_progress").textContent = `${result.score} / ${result.total} correct`;
+    }
+
+    function resetQuiz() {
+      localStorage.removeItem(QA_RES_KEY);
+      localStorage.removeItem(QA_ANS_KEY);
+      userAnswers   = {};
+      grammarPoints = [];
+      vocabWords    = [];
+      pendingDecay  = {};
+      document.getElementById("grammar_list").innerHTML  = "";
+      document.getElementById("vocab_content").innerHTML = "";
+
+      document.getElementById("qa_results").classList.add("hidden");
+      document.getElementById("qa_list").classList.add("hidden");
+      document.getElementById("qa_loading").classList.remove("hidden");
+      document.getElementById("submit_btn").classList.remove("hidden");
+      document.getElementById("submit_btn").textContent = "Submit";
+      document.getElementById("submit_btn").disabled = true;
+      document.getElementById("qa_progress").textContent = "Loading…";
+
+      renderQuestions();
+    }
+
+    function boldQuote(explanation, quote) {
+      if (!quote || !explanation) return explanation;
+      // Find the longest contiguous substring of quote that appears in explanation
+      // and wrap it in <strong>. Try the full quote first, then progressively shorter.
+      const words = quote.trim().split(/\s+/);
+      for (let len = words.length; len >= 3; len--) {
+        const phrase = words.slice(0, len).join(" ");
+        const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp(escaped, "i");
+        if (re.test(explanation)) {
+          return explanation.replace(re, m => `<strong class="text-gray-800 font-semibold">${m}</strong>`);
+        }
+      }
+      return explanation;
+    }
+
+    function typeLabel(type) {
+      return {
+        main_idea:             "Main Idea",
+        detail_comprehension:  "Detail",
+        inference:             "Inference",
+        vocabulary_in_context: "Vocabulary in Context",
+        reference:             "Reference",
+        cause_and_effect:      "Cause & Effect",
+        author_purpose:        "Author's Purpose",
+        true_false_not_given:  "True / False / Not Given",
+        sentence_completion:   "Sentence Completion",
+        summary_completion:    "Summary Completion",
+        short_answer:          "Short Answer",
+      }[type] || type;
     }
 
     // ── Text selection → popup ────────────────────────────────────────────────
@@ -347,94 +562,207 @@
       window.speechSynthesis.speak(utt);
     }
 
-    // Hide listen button if Web Speech unavailable
     if (!window.speechSynthesis) {
       document.getElementById("listen_btn").classList.add("hidden");
     }
 
-    // ── Translation autosave ──────────────────────────────────────────────────
-
-    function saveTranslation() {
-      localStorage.setItem(STORE_KEY, document.getElementById("translation").value);
+    function esc(s) { return s.replace(/'/g, "\\'"); }
+    function escHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    // ── Evaluate translation ──────────────────────────────────────────────────
+    // ── Grammar & Vocab fetch ─────────────────────────────────────────────────
 
-    async function evaluateTranslation() {
-      const translation = document.getElementById("translation").value.trim();
-      if (!translation) { alert("Please write your translation first."); return; }
+    function fetchGrammarAndVocab() {
+      // Fire independently so vocab (fast) renders without waiting for grammar (AI call)
+      fetch(`/api/passages/${slug}/vocab`).then(r => r.json())
+        .then(data => { vocabWords = data.words || []; renderVocabSection(); })
+        .catch(() => {});
 
-      const btn = document.getElementById("eval_btn");
-      btn.disabled = true;
-      btn.textContent = "Evaluating…";
+      fetch(`/api/passages/${slug}/grammar`).then(r => r.json())
+        .then(data => { grammarPoints = data.grammar_points || []; renderGrammarSection(); })
+        .catch(() => {});
+    }
+
+    // ── Grammar rendering ─────────────────────────────────────────────────────
+
+    function cefrBadge(level) {
+      const colors = {
+        A1: "bg-green-100 text-green-700",  A2: "bg-green-100 text-green-700",
+        B1: "bg-blue-100 text-blue-700",    B2: "bg-indigo-100 text-indigo-700",
+        C1: "bg-purple-100 text-purple-700", C2: "bg-red-100 text-red-700",
+      };
+      const cls = colors[level] || "bg-gray-100 text-gray-600";
+      return `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${cls}">${escHtml(level)}</span>`;
+    }
+
+    function grammarDetail(label, content, mono = false, extraClass = "") {
+      if (!content) return "";
+      return `<details class="border-t border-gray-100">
+        <summary class="px-3 py-1.5 text-xs font-semibold text-gray-400 uppercase tracking-wide cursor-pointer hover:bg-gray-50 select-none list-none">${label}</summary>
+        <p class="px-3 pb-3 text-xs leading-relaxed ${mono ? "font-mono text-gray-600" : "text-gray-700"} ${extraClass}">${escHtml(content)}</p>
+      </details>`;
+    }
+
+    function renderGrammarSection() {
+      const section = document.getElementById("grammar_section");
+      const list    = document.getElementById("grammar_list");
+      const badge   = document.getElementById("grammar_count_badge");
+
+      list.innerHTML = "";
+
+      if (!grammarPoints.length) { badge.textContent = ""; return; }
+
+      badge.textContent = `${grammarPoints.length} structure${grammarPoints.length !== 1 ? "s" : ""}`;
+      section.setAttribute("open", "");
+
+      grammarPoints.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "border border-gray-200 rounded-lg overflow-hidden";
+        card.innerHTML = `
+          <div class="p-3">
+            <div class="flex items-center gap-2 mb-1.5">
+              ${cefrBadge(p.level)}
+              <span class="text-xs text-gray-400">${escHtml(p.category || "")}</span>
+            </div>
+            <p class="text-sm font-semibold text-gray-800 mb-2">${escHtml(p.name)}</p>
+            ${p.example ? `<p class="text-xs text-amber-800 bg-amber-50 border-l-2 border-amber-300 pl-2 py-1 italic leading-relaxed">"${escHtml(p.example)}"</p>` : ""}
+          </div>
+          ${grammarDetail("Explanation", p.explanation)}
+          ${grammarDetail("Form", p.form, true)}
+          ${grammarDetail("When to use", p.when_to_use)}
+          ${grammarDetail("Common mistakes", p.common_mistakes, false, "text-red-600")}
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    // ── Vocabulary Review rendering ───────────────────────────────────────────
+
+    function miniWeightBar(w) {
+      const pct   = Math.min(100, Math.round(w / 1.25 * 100));
+      const color = w >= 0.8 ? "bg-green-400" : w >= 0.5 ? "bg-yellow-400" : "bg-red-400";
+      return `<div class="flex items-center gap-1.5 justify-end">
+        <div class="w-12 bg-gray-100 rounded-full h-1.5 overflow-hidden">
+          <div class="${color} h-1.5 rounded-full" style="width:${pct}%"></div>
+        </div>
+        <span class="w-8 text-right tabular-nums text-gray-500">${w}</span>
+      </div>`;
+    }
+
+    function vocabRow(w) {
+      return `<tr class="border-b border-gray-50 last:border-0">
+        <td class="py-1.5 text-xs text-gray-700 font-medium">${escHtml(w.word)}</td>
+        <td class="py-1.5 text-xs text-gray-400">${w.cefr}</td>
+        <td class="py-1.5 text-right" id="vw_${w.id}_${w.db}">${miniWeightBar(w.weight)}</td>
+        <td class="py-1.5 text-right">
+          <div class="flex items-center justify-end gap-1">
+            <button onclick="toggleDecay(${w.id},'${w.db}','heavy')" id="heavy_${w.id}_${w.db}"
+              class="px-1.5 py-0.5 text-xs rounded border border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-500 transition-colors">
+              Heavy
+            </button>
+            <button onclick="toggleDecay(${w.id},'${w.db}','boost')" id="boost_${w.id}_${w.db}"
+              class="px-1.5 py-0.5 text-xs rounded border border-gray-200 text-gray-400 hover:border-green-300 hover:text-green-600 transition-colors">
+              Boost
+            </button>
+          </div>
+        </td>
+      </tr>`;
+    }
+
+    function renderVocabSection() {
+      const section = document.getElementById("vocab_section");
+      const content = document.getElementById("vocab_content");
+      const badge   = document.getElementById("vocab_count_badge");
+
+      content.innerHTML = "";
+      pendingDecay = {};
+
+      if (!vocabWords.length) { badge.textContent = ""; return; }
+
+      badge.textContent = `${vocabWords.length} words`;
+      section.setAttribute("open", "");
+
+      content.innerHTML = `
+        <table class="w-full">
+          <thead><tr class="text-xs text-gray-400 border-b border-gray-100">
+            <th class="text-left pb-2 font-medium">Word</th>
+            <th class="text-left pb-2 font-medium">CEFR</th>
+            <th class="text-right pb-2 font-medium">Weight</th>
+            <th class="text-right pb-2 font-medium">Action</th>
+          </tr></thead>
+          <tbody id="vocab_tbody">${vocabWords.map(w => vocabRow(w)).join("")}</tbody>
+        </table>
+        <div class="mt-3 flex justify-end">
+          <button id="apply_decay_btn" onclick="applyDecay()" disabled
+            class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+            Apply Changes
+          </button>
+        </div>
+      `;
+    }
+
+    function toggleDecay(id, db, action) {
+      const key      = `${id}_${db}`;
+      const current  = pendingDecay[key];
+      const heavyBtn = document.getElementById(`heavy_${id}_${db}`);
+      const boostBtn = document.getElementById(`boost_${id}_${db}`);
+
+      const baseHeavy = "px-1.5 py-0.5 text-xs rounded border transition-colors";
+      const baseBoost = "px-1.5 py-0.5 text-xs rounded border transition-colors";
+
+      if (current && current.action === action) {
+        delete pendingDecay[key];
+        heavyBtn.className = `${baseHeavy} border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-500`;
+        boostBtn.className = `${baseBoost} border-gray-200 text-gray-400 hover:border-green-300 hover:text-green-600`;
+      } else {
+        pendingDecay[key] = { id, db, action };
+        heavyBtn.className = `${baseHeavy} ${action === "heavy" ? "border-red-400 text-red-600" : "border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-500"}`;
+        boostBtn.className = `${baseBoost} ${action === "boost" ? "border-green-500 text-green-600" : "border-gray-200 text-gray-400 hover:border-green-300 hover:text-green-600"}`;
+      }
+
+      document.getElementById("apply_decay_btn").disabled = Object.keys(pendingDecay).length === 0;
+    }
+
+    async function applyDecay() {
+      const btn = document.getElementById("apply_decay_btn");
+      btn.disabled    = true;
+      btn.textContent = "Applying…";
+
+      const entries = Object.values(pendingDecay);
+      const heavy = entries.filter(x => x.action === "heavy").map(x => ({ id: x.id, db: x.db }));
+      const boost = entries.filter(x => x.action === "boost").map(x => ({ id: x.id, db: x.db }));
 
       try {
-        const result = await fetch("/api/evaluate-translation", {
+        await fetch(`/api/passages/${slug}/apply-decay`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ original: passageText, translation }),
-        }).then(r => r.json());
+          body: JSON.stringify({ heavy, boost }),
+        });
 
-        renderEvaluation(result);
-      } catch (err) {
-        alert("Evaluation failed. Please try again.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Re-evaluate";
+        const fresh = await fetch(`/api/passages/${slug}/vocab`).then(r => r.json());
+        vocabWords   = fresh.words || [];
+        pendingDecay = {};
+
+        const tbody = document.getElementById("vocab_tbody");
+        if (tbody) tbody.innerHTML = vocabWords.map(w => vocabRow(w)).join("");
+
+        btn.textContent = "Applied!";
+        setTimeout(() => {
+          btn.textContent = "Apply Changes";
+          btn.disabled    = true;
+        }, 2000);
+      } catch {
+        btn.textContent = "Apply Changes";
+        btn.disabled    = false;
       }
     }
-
-    function renderEvaluation(r) {
-      const score = Math.min(100, Math.max(0, r.score || 0));
-      const circ  = 2 * Math.PI * 15.9;
-      const dash  = (score / 100) * circ;
-      const color = score >= 80 ? "#22c55e" : score >= 60 ? "#f59e0b" : "#ef4444";
-      const label = score >= 80 ? "Great comprehension!" : score >= 60 ? "Good effort — some gaps" : "Needs more practice";
-
-      document.getElementById("score_ring").setAttribute("stroke-dasharray", `${dash.toFixed(1)},${circ.toFixed(1)}`);
-      document.getElementById("score_ring").setAttribute("stroke", color);
-      document.getElementById("score_num").textContent = score + "%";
-      document.getElementById("score_label").textContent = label;
-      document.getElementById("score_label").style.color = color;
-
-      set("r_main",       r.main_idea || "");
-      set("r_detail",     r.detail_understanding || "");
-      set("r_implied",    r.implied_accuracy || "");
-      set("r_feedback",   r.feedback || "");
-      set("r_suggestions",r.suggestions || "");
-
-      const missing = r.missing_concepts || [];
-      const mw = document.getElementById("r_missing_wrap");
-      const md = document.getElementById("r_missing");
-      if (missing.length) {
-        md.innerHTML = missing.map(c =>
-          `<span class="inline-flex px-2 py-0.5 bg-amber-100 text-amber-700 text-xs rounded">${c}</span>`
-        ).join("");
-        mw.classList.remove("hidden");
-      } else {
-        mw.classList.add("hidden");
-      }
-
-      const mis = r.misunderstood_words || [];
-      const mww = document.getElementById("r_miswords_wrap");
-      const mwd = document.getElementById("r_miswords");
-      if (mis.length) {
-        mwd.innerHTML = mis.map(w =>
-          `<span class="inline-flex px-2 py-0.5 bg-red-100 text-red-700 text-xs rounded font-mono">${w}</span>`
-        ).join("");
-        mww.classList.remove("hidden");
-      } else {
-        mww.classList.add("hidden");
-      }
-
-      document.getElementById("eval_results").classList.remove("hidden");
-    }
-
-    function set(id, val) { document.getElementById(id).textContent = val; }
-    function esc(s) { return s.replace(/'/g, "\\'"); }
 
     // ── Init ──────────────────────────────────────────────────────────────────
     loadPassage();
+    loadQuestions();
   </script>
 </body>
 </html>

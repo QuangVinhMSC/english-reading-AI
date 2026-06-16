@@ -1,0 +1,60 @@
+{
+  "grammar_points": [
+    {
+      "id": 1,
+      "name": "Present Perfect",
+      "level": "B2",
+      "category": "Tense",
+      "explanation": "The present perfect tense is used to describe actions that occurred at an unspecified time and have relevance to the present moment.",
+      "form": "have/has + past participle",
+      "when_to_use": "Use it to connect past actions to the present, often in formal or written contexts.",
+      "common_mistakes": "Learners often confuse it with the simple past tense or omit 'have/has'.",
+      "example": "Extreme sports, once perceived as niche activities, have ascended to the forefront of athletic entertainment."
+    },
+    {
+      "id": 2,
+      "name": "Past Perfect",
+      "level": "B2",
+      "category": "Tense",
+      "explanation": "The past perfect tense is used to describe an action that was completed before another action in the past.",
+      "form": "had + past participle",
+      "when_to_use": "Use it in narratives or reports to show the sequence of past events.",
+      "common_mistakes": "Learners may use simple past instead or forget 'had'.",
+      "example": "By the time they achieved widespread acclaim, extreme sports had transitioned from leisurely pastimes to structured events."
+    },
+    {
+      "id": 3,
+      "name": "Passive Voice",
+      "level": "B1",
+      "category": "Voice",
+      "explanation": "The passive voice is used to emphasize the action or the object of the action rather than the subject.",
+      "form": "be + past participle",
+      "when_to_use": "Use it in formal writing or when the doer is unknown or irrelevant.",
+      "common_mistakes": "Learners often misuse the verb 'be' or confuse passive with active voice.",
+      "example": "The adrenaline surge experienced by participants is frequently described as addictive."
+    },
+    {
+      "id": 4,
+      "name": "Relative Clauses",
+      "level": "B2",
+      "category": "Clause",
+      "explanation": "Relative clauses provide additional information about a noun without starting a new sentence.",
+      "form": "who/which/that + clause",
+      "when_to_use": "Use them in both formal and informal contexts to add detail.",
+      "common_mistakes": "Learners may omit the relative pronoun or use the wrong one.",
+      "example": "Athletes who devote their lives to mastering these demanding disciplines."
+    },
+    {
+      "id": 5,
+      "name": "Modal Verbs for Speculation",
+      "level": "B2",
+      "category": "Modality",
+      "explanation": "Modal verbs like 'might' and 'would' are used to express possibility or speculation.",
+      "form": "modal verb + base form of the verb",
+      "when_to_use": "Use them in discussions or debates to express uncertainty or possibility.",
+      "common_mistakes": "Learners often confuse modals with similar meanings or use incorrect verb forms.",
+      "example": "Any attempt to enhance safety might be interpreted as a constraint on personal freedom."
+    }
+  ],
+  "slug": "lv5_lv5_sports_the_evolution_and_challenges_of_extreme_sports"
+}

@@ -1,0 +1,47 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "main_idea",
+      "question": "What is the main idea of the passage?",
+      "options": [
+        "A. Virtual reality is primarily used for gaming.",
+        "B. Virtual reality is changing how people interact.",
+        "C. Virtual reality is too expensive for most people.",
+        "D. Virtual reality has replaced face-to-face meetings."
+      ],
+      "answer": "B",
+      "explanation": "The passage discusses how virtual reality is reshaping interaction and communication methods.",
+      "quote": "Virtual reality is a technological tool reshaping interaction."
+    },
+    {
+      "id": 2,
+      "type": "cause_and_effect",
+      "question": "What effect does the decreasing cost of virtual reality technology have?",
+      "options": [
+        "A. It makes virtual reality less popular.",
+        "B. It limits the use of virtual reality to businesses.",
+        "C. It increases accessibility for more users.",
+        "D. It reduces the quality of virtual reality experiences."
+      ],
+      "answer": "C",
+      "explanation": "The passage states that as the price falls, the technology becomes more accessible.",
+      "quote": "As the price of this technology falls, it becomes more accessible."
+    },
+    {
+      "id": 3,
+      "type": "true_false_not_given",
+      "question": "Virtual reality has fully replaced face-to-face interaction.",
+      "options": [
+        "True",
+        "False",
+        "Not Given"
+      ],
+      "answer": "False",
+      "explanation": "The passage clearly states that there isn't yet a full replacement for face-to-face interaction.",
+      "quote": "However, there isn't yet a full replacement for face-to-face interaction."
+    }
+  ],
+  "slug": "lv1_lv1_technology_the_impact_of_virtual_reality_on_modern_communication",
+  "generated_at": "2026-06-16T02:50:18.099781+00:00"
+}

@@ -1,10 +1,16 @@
+import re
+import sqlite3
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
+from generate_passage import lemmatize
 
 router = APIRouter()
 
 PASSAGES_DIR = Path(__file__).parent.parent.parent / "passages"
+BASE = Path(__file__).parent.parent.parent
 
 
 def parse_slug(stem: str) -> dict:
@@ -41,3 +47,87 @@ async def get_passage(slug: str):
         raise HTTPException(status_code=404, detail="Passage not found")
     text = path.read_text(encoding="utf-8")
     return {"slug": slug, "text": text, "word_count": len(text.split()), **parse_slug(slug)}
+
+
+# ── Vocab endpoints ────────────────────────────────────────────────────────────
+
+@router.get("/passages/{slug}/vocab")
+async def get_vocab(slug: str):
+    path = PASSAGES_DIR / f"{slug}.txt"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Passage not found")
+    passage = path.read_text(encoding="utf-8")
+    words = _scan_vocab(passage)
+    return {"words": words}
+
+
+class WordRef(BaseModel):
+    id: int
+    db: str  # "words" or "newwords"
+
+
+class ApplyDecayRequest(BaseModel):
+    heavy: list[WordRef] = []
+    boost: list[WordRef] = []
+
+
+@router.post("/passages/{slug}/apply-decay")
+async def apply_decay(slug: str, req: ApplyDecayRequest):
+    if not (PASSAGES_DIR / f"{slug}.txt").exists():
+        raise HTTPException(status_code=404, detail="Passage not found")
+
+    db_conns: dict[str, sqlite3.Connection] = {}
+    try:
+        for item in req.heavy:
+            conn = db_conns.setdefault(item.db, sqlite3.connect(BASE / f"{item.db}.db"))
+            conn.execute(
+                "UPDATE words SET weight = weight * 0.5 WHERE id = ?", (item.id,)
+            )
+        for item in req.boost:
+            conn = db_conns.setdefault(item.db, sqlite3.connect(BASE / f"{item.db}.db"))
+            conn.execute(
+                "UPDATE words SET weight = MIN(weight * 1.25, 1.25) WHERE id = ?", (item.id,)
+            )
+        for conn in db_conns.values():
+            conn.commit()
+    finally:
+        for conn in db_conns.values():
+            conn.close()
+
+    return {"updated": len(req.heavy) + len(req.boost)}
+
+
+def _scan_vocab(passage: str) -> list[dict]:
+    normalized = passage.lower()
+    raw_tokens = set(re.sub(r"[^a-z\s]", "", normalized).split())
+    all_forms = raw_tokens | {lemmatize(t) for t in raw_tokens}
+
+    seen: dict[tuple, dict] = {}
+
+    for db_name in ("words", "newwords"):
+        conn = sqlite3.connect(BASE / f"{db_name}.db")
+        try:
+            if all_forms:
+                ph = ",".join("?" * len(all_forms))
+                for r in conn.execute(
+                    f"SELECT id, word, pos, cefr, weight FROM words WHERE word IN ({ph})",
+                    list(all_forms),
+                ).fetchall():
+                    seen[(r[0], db_name)] = {
+                        "id": r[0], "word": r[1], "pos": r[2],
+                        "cefr": r[3], "weight": round(r[4], 4), "db": db_name,
+                    }
+            for r in conn.execute(
+                "SELECT id, word, pos, cefr, weight FROM words WHERE word LIKE '% %'"
+            ).fetchall():
+                if r[1].lower() in normalized:
+                    seen[(r[0], db_name)] = {
+                        "id": r[0], "word": r[1], "pos": r[2],
+                        "cefr": r[3], "weight": round(r[4], 4), "db": db_name,
+                    }
+        finally:
+            conn.close()
+
+    words = list(seen.values())
+    words.sort(key=lambda w: w["weight"])
+    return words

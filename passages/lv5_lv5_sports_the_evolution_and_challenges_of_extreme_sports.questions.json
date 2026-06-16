@@ -1,0 +1,121 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "main_idea",
+      "question": "What is the main idea of the passage?",
+      "options": [
+        "A. Extreme sports are becoming less popular due to safety concerns.",
+        "B. Extreme sports have evolved into mainstream athletic events despite ongoing debates.",
+        "C. Extreme sports are safer than traditional sports due to new regulations.",
+        "D. Extreme sports are only for thrill-seekers and lack a sense of community."
+      ],
+      "answer": "B",
+      "explanation": "The passage discusses the rise of extreme sports to prominence and the debates surrounding their risks and regulations.",
+      "quote": "Extreme sports, once perceived as niche activities, have ascended to the forefront of athletic entertainment..."
+    },
+    {
+      "id": 2,
+      "type": "detail_comprehension",
+      "question": "What do advocates of extreme sports believe these activities offer?",
+      "options": null,
+      "answer": "experiences unmatched by conventional sports",
+      "explanation": "Advocates claim extreme sports push human limits and offer unique experiences.",
+      "quote": "Advocates of extreme sports assert that these activities push the limits of human potential, offering experiences that are unmatched by conventional sports."
+    },
+    {
+      "id": 3,
+      "type": "inference",
+      "question": "What can be inferred about the media's role in extreme sports?",
+      "options": [
+        "A. It accurately represents the risks involved.",
+        "B. It discourages people from participating.",
+        "C. It may glamorize the sports and encourage risky behavior.",
+        "D. It ignores the achievements of extreme sports athletes."
+      ],
+      "answer": "C",
+      "explanation": "The passage suggests that media depictions may encourage reckless behavior.",
+      "quote": "The romanticized depiction of these sports in media may tacitly encourage reckless behavior among susceptible audiences."
+    },
+    {
+      "id": 4,
+      "type": "vocabulary_in_context",
+      "question": "What does the word 'audacious' mean as used in the passage?",
+      "options": [
+        "A. Careful",
+        "B. Bold",
+        "C. Unplanned",
+        "D. Predictable"
+      ],
+      "answer": "B",
+      "explanation": "The context of 'audacious feats' suggests bold or daring actions.",
+      "quote": "enthralling audiences worldwide with their audacious feats..."
+    },
+    {
+      "id": 5,
+      "type": "reference",
+      "question": "To what does 'this transformation' in paragraph A refer?",
+      "options": [
+        "A. The change in public perception of extreme sports.",
+        "B. The increase in extreme sports injuries.",
+        "C. The development of new extreme sports.",
+        "D. The decline in traditional sports popularity."
+      ],
+      "answer": "A",
+      "explanation": "The transformation refers to extreme sports becoming mainstream and structured events.",
+      "quote": "extreme sports had transitioned from leisurely pastimes to structured events..."
+    },
+    {
+      "id": 6,
+      "type": "cause_and_effect",
+      "question": "What is one effect of the communal aspect of extreme sports?",
+      "options": [
+        "A. It increases the danger involved.",
+        "B. It leads to more injuries.",
+        "C. It fosters a sense of belonging.",
+        "D. It reduces media coverage."
+      ],
+      "answer": "C",
+      "explanation": "The passage states that the communal aspect fosters belonging among enthusiasts.",
+      "quote": "the communal aspect of extreme sports fosters a strong sense of belonging among enthusiasts."
+    },
+    {
+      "id": 7,
+      "type": "author_purpose",
+      "question": "What is the author's purpose in writing this passage?",
+      "options": [
+        "A. To discourage participation in extreme sports.",
+        "B. To highlight the evolution and ongoing debates about extreme sports.",
+        "C. To promote the safety of extreme sports.",
+        "D. To compare extreme sports with traditional sports."
+      ],
+      "answer": "B",
+      "explanation": "The author aims to discuss the evolution, popularity, and debates surrounding extreme sports.",
+      "quote": "The debate over their safety and societal impact is likely to continue..."
+    },
+    {
+      "id": 8,
+      "type": "true_false_not_given",
+      "question": "Extreme sports have become less popular due to safety concerns.",
+      "options": [
+        "True",
+        "False",
+        "Not Given"
+      ],
+      "answer": "False",
+      "explanation": "The passage indicates that extreme sports are still popular despite safety debates.",
+      "quote": "Despite these challenges, the allure of extreme sports is undiminished..."
+    },
+    {
+      "id": 9,
+      "type": "sentence_completion",
+      "question": "Extreme sports continue to challenge and inspire by embodying the relentless pursuit of ___.",
+      "options": null,
+      "answer": "human potential",
+      "explanation": "The passage concludes by emphasizing the inspirational aspect of extreme sports.",
+      "quote": "extreme sports continue to challenge and inspire, embodying the relentless pursuit of human potential."
+    }
+  ],
+  "slug": "lv5_lv5_sports_the_evolution_and_challenges_of_extreme_sports",
+  "generated_at": "2026-06-13T02:17:42.300616+00:00"
+}

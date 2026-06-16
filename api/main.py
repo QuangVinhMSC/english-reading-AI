@@ -7,12 +7,14 @@ from fastapi.staticfiles import StaticFiles
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from api.routes import evaluate, explain, generate, passages, stats
+from api.routes import evaluate, explain, generate, grammar, passages, questions, stats
 
 app = FastAPI(title="IELTS Passage Generator")
 
 app.include_router(generate.router, prefix="/api")
 app.include_router(passages.router, prefix="/api")
+app.include_router(questions.router, prefix="/api")
+app.include_router(grammar.router, prefix="/api")
 app.include_router(stats.router, prefix="/api")
 app.include_router(explain.router, prefix="/api")
 app.include_router(evaluate.router, prefix="/api")

@@ -1,0 +1,48 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "main_idea",
+      "question": "What is the main idea of the passage?",
+      "options": [
+        "A. The importance of broadband in industrial automation.",
+        "B. The effect of technological advancements on industrial automation.",
+        "C. The challenges faced by workers in modern industries.",
+        "D. The role of virtual control rooms in factories."
+      ],
+      "answer": "B",
+      "explanation": "The passage discusses how technological advancements have transformed industrial automation, highlighting both the benefits and challenges.",
+      "quote": "Technological advancements have greatly changed industrial automation."
+    },
+    {
+      "id": 2,
+      "type": "cause_and_effect",
+      "question": "What is one effect of machines cloning tasks efficiently in factories?",
+      "options": [
+        "A. Increased need for manual monitoring.",
+        "B. Decreased production speed.",
+        "C. Increased output and reduced costs.",
+        "D. More errors in production processes."
+      ],
+      "answer": "C",
+      "explanation": "The passage states that efficient task cloning by machines leads to increased output and reduced costs.",
+      "quote": "The impact is clear: companies can increase output and reduce costs."
+    },
+    {
+      "id": 3,
+      "type": "inference",
+      "question": "What can be inferred about workers in industries with advanced systems?",
+      "options": [
+        "A. They are no longer needed in factories.",
+        "B. They must adapt by learning new skills.",
+        "C. They are more satisfied with their jobs.",
+        "D. They work longer hours than before."
+      ],
+      "answer": "B",
+      "explanation": "The passage suggests that workers need to learn new skills to use advanced systems, indicating a need for adaptation.",
+      "quote": "They need to learn new skills to use advanced systems."
+    }
+  ],
+  "slug": "lv1_lv1_technology_the_impact_of_technological_advancements_on_industrial_automation",
+  "generated_at": "2026-06-16T02:58:42.945159+00:00"
+}

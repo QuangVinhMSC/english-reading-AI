@@ -1,0 +1,117 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "main_idea",
+      "question": "What is the main idea of the passage?",
+      "options": [
+        "A. The history and evolution of public transport systems.",
+        "B. The economic impact of railroads.",
+        "C. The environmental benefits of electric buses.",
+        "D. The challenges faced by modern shipping industries."
+      ],
+      "answer": "A",
+      "explanation": "The passage discusses various aspects of the evolution of public transport systems and their impact on society and urban development."
+    },
+    {
+      "id": 2,
+      "type": "detail_comprehension",
+      "question": "What was a significant milestone in public transport mentioned in the passage?",
+      "options": [
+        "A. The invention of the airplane.",
+        "B. The development of electric buses.",
+        "C. The advent of the train.",
+        "D. The introduction of high-speed trains."
+      ],
+      "answer": "C",
+      "explanation": "The passage states that the advent of the train was a significant milestone in public transport."
+    },
+    {
+      "id": 3,
+      "type": "inference",
+      "question": "What can be inferred about the future of public transport from the passage?",
+      "options": [
+        "A. It will become less important as technology advances.",
+        "B. It will continue to evolve and offer more benefits to society.",
+        "C. It will rely solely on electric vehicles.",
+        "D. It will face insurmountable challenges."
+      ],
+      "answer": "B",
+      "explanation": "The passage suggests that as technology advances, public transport will continue to innovate, becoming more efficient and sustainable."
+    },
+    {
+      "id": 4,
+      "type": "vocabulary_in_context",
+      "question": "What does the word 'profound' mean in the context of the passage?",
+      "options": [
+        "A. Deep and significant",
+        "B. Slight and negligible",
+        "C. Quick and temporary",
+        "D. Unimportant and trivial"
+      ],
+      "answer": "A",
+      "explanation": "The word 'profound' is used to describe the significant impact of railroads on economic landscapes."
+    },
+    {
+      "id": 5,
+      "type": "reference",
+      "question": "What does 'these advancements' in paragraph D refer to?",
+      "options": [
+        "A. High-speed trains and electric vehicles",
+        "B. Ships and airplanes",
+        "C. Railroads and buses",
+        "D. Infrastructure and technology"
+      ],
+      "answer": "A",
+      "explanation": "The phrase 'these advancements' refers to high-speed trains and electric vehicles mentioned earlier in the paragraph."
+    },
+    {
+      "id": 6,
+      "type": "cause_and_effect",
+      "question": "What effect did the construction of railroads have on trade and industry?",
+      "options": [
+        "A. It made trade and industry decline.",
+        "B. It had no significant effect.",
+        "C. It boosted trade and industry significantly.",
+        "D. It isolated cities and towns."
+      ],
+      "answer": "C",
+      "explanation": "The passage states that railroads facilitated the movement of people and goods, significantly boosting trade and industry."
+    },
+    {
+      "id": 7,
+      "type": "author_purpose",
+      "question": "What is the author's primary purpose in writing this passage?",
+      "options": [
+        "A. To criticize modern transportation systems.",
+        "B. To inform about the evolution and impact of public transport.",
+        "C. To advocate for the use of electric vehicles.",
+        "D. To describe the challenges of urban planning."
+      ],
+      "answer": "B",
+      "explanation": "The author aims to inform readers about the evolution of public transport and its impact on society and urban development."
+    },
+    {
+      "id": 8,
+      "type": "true_false_not_given",
+      "question": "Ships are no longer used for passenger travel.",
+      "options": [
+        "True",
+        "False",
+        "Not Given"
+      ],
+      "answer": "False",
+      "explanation": "The passage states that ships still serve for passenger travel and as a means to transport goods."
+    },
+    {
+      "id": 9,
+      "type": "sentence_completion",
+      "question": "Public transport systems have to continuously adapt to changing demands, and innovations like electric buses help cities reduce their ______.",
+      "options": null,
+      "answer": "carbon footprint",
+      "explanation": "The passage mentions that electric buses help cities reduce their carbon footprint while improving service quality."
+    }
+  ],
+  "slug": "lv1_lv1_transportation_the_evolution_and_impact_of_public_transport_systems",
+  "generated_at": "2026-06-13T02:15:26.922856+00:00"
+}

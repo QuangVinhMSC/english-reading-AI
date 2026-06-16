@@ -1,0 +1,70 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "main_idea",
+      "question": "What is the main idea of the passage?",
+      "options": [
+        "A. The importance of recycling in urban areas.",
+        "B. The effects of climate change on ecosystems.",
+        "C. The role of technology in combating climate change.",
+        "D. The history of climate change since the preindustrial era."
+      ],
+      "answer": "B",
+      "explanation": "The passage discusses how climate change affects ecosystems, particularly focusing on plant life and seasonal patterns.",
+      "quote": "Climate change is one of the most pressing issues of our time. Its effects on ecosystems are increasingly evident."
+    },
+    {
+      "id": 2,
+      "type": "detail_comprehension",
+      "question": "Which plant life is mentioned as being affected by climate change?",
+      "options": null,
+      "answer": "moss",
+      "explanation": "The passage specifies that moss and other small vegetation are impacted by climate change.",
+      "quote": "A noticeable impact is on plant life, including moss and other small vegetation..."
+    },
+    {
+      "id": 3,
+      "type": "inference",
+      "question": "What can be inferred about the impact of climate change in polar regions?",
+      "options": [
+        "A. Polar regions are unaffected by climate change.",
+        "B. Small temperature changes have significant effects.",
+        "C. Polar regions are warming faster than other areas.",
+        "D. Animals in polar regions are unaffected by temperature changes."
+      ],
+      "answer": "B",
+      "explanation": "The passage suggests that even a small change in temperature can dramatically affect polar habitats.",
+      "quote": "In polar regions, where sunshine is already limited, even a small change in temperature can dramatically affect the habitat."
+    },
+    {
+      "id": 4,
+      "type": "author_purpose",
+      "question": "What is the author's purpose in mentioning human activities?",
+      "options": [
+        "A. To criticize human reliance on technology.",
+        "B. To highlight the role of human activities in climate change.",
+        "C. To suggest that human activities have no impact on ecosystems.",
+        "D. To argue that climate change is solely a natural process."
+      ],
+      "answer": "B",
+      "explanation": "The author mentions human activities to emphasize their role in climate change and the importance of sustainable practices.",
+      "quote": "Human activities also play a role in climate change. The tendency to use recycled materials and sustainable practices ought to be encouraged."
+    },
+    {
+      "id": 5,
+      "type": "true_false_not_given",
+      "question": "The passage states that recycling alone can completely stop climate change.",
+      "options": [
+        "True",
+        "False",
+        "Not Given"
+      ],
+      "answer": "False",
+      "explanation": "The passage suggests that recycling and sustainable practices can help mitigate human impact, not completely stop climate change.",
+      "quote": "While some changes are inevitable, understanding and mitigating human impact can help preserve the slivers of untouched nature that remain."
+    }
+  ],
+  "slug": "lv2_lv2_environment_climate_change_and_its_impact_on_ecosystems",
+  "generated_at": "2026-06-16T05:17:52.378963+00:00"
+}

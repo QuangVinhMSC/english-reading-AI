@@ -1,0 +1,43 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "main_idea",
+      "question": "What is the main idea of the passage?",
+      "options": [
+        "A. The importance of human interaction in the workplace.",
+        "B. The role of technological innovation in transforming the industrial sector.",
+        "C. The disadvantages of automation in automotive manufacturing.",
+        "D. The need for more social spaces in industries."
+      ],
+      "answer": "B",
+      "explanation": "The passage discusses how technological innovation, such as automated assembly lines, has revolutionized the industrial sector, increasing efficiency and productivity.",
+      "quote": "Technological innovation has revolutionized the industrial sector by mechanizing various processes."
+    },
+    {
+      "id": 2,
+      "type": "detail_comprehension",
+      "question": "What is one effect of introducing mechanical systems like automated assembly lines?",
+      "options": null,
+      "answer": "increase efficiency",
+      "explanation": "The passage states that automated assembly lines increase efficiency and reduce human error in the industrial sector.",
+      "quote": "Innovators have introduced mechanical systems like automated assembly lines, which increase efficiency and reduce human error."
+    },
+    {
+      "id": 3,
+      "type": "cause_and_effect",
+      "question": "What is a consequence of increased automation in the workplace?",
+      "options": [
+        "A. More opportunities for worker socialization.",
+        "B. A decrease in industrial productivity.",
+        "C. Fewer chances for workers to socialize naturally.",
+        "D. Increased human error in production."
+      ],
+      "answer": "C",
+      "explanation": "The passage mentions that while automation increases productivity, it reduces natural socialization opportunities for workers.",
+      "quote": "it also means fewer chances for workers to socialize naturally at work."
+    }
+  ],
+  "slug": "lv2_lv2_technology_the_impact_of_technological_innovation_on_industrial_mechanization",
+  "generated_at": "2026-06-16T03:05:04.282626+00:00"
+}

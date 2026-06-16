@@ -1,0 +1,27 @@
+{
+  "grammar_points": [
+    {
+      "id": 346,
+      "name": "There + Auxiliary Verb + Be",
+      "level": "B1",
+      "category": "Existential Clauses",
+      "explanation": "This structure is used to indicate the existence or presence of something. It is formed by using 'there' followed by an auxiliary verb and 'be'.",
+      "form": "there + AUX + be",
+      "when_to_use": "Use this structure when you want to introduce or talk about the existence of something in a general context.",
+      "common_mistakes": "Learners often omit the auxiliary verb or use the wrong form of 'be'.",
+      "example": "However, there isn't yet a full replacement for face-to-face interaction."
+    },
+    {
+      "id": 439,
+      "name": "Perception Verb + NP + Infinitive",
+      "level": "B2",
+      "category": "Perception Verbs",
+      "explanation": "This structure is used with perception verbs like 'see', 'hear', and 'feel' to describe perceiving an action. It is formed by using a perception verb followed by a noun phrase and a bare infinitive.",
+      "form": "FEEL/HEAR/SEE + NP + Infinitive",
+      "when_to_use": "Use this structure in contexts where you want to describe witnessing or experiencing an action directly.",
+      "common_mistakes": "Learners often mistakenly use the gerund form instead of the infinitive.",
+      "example": "With a simple code, users can see a cursor move in a virtual meeting, enhancing the experience."
+    }
+  ],
+  "slug": "lv1_lv1_technology_the_impact_of_virtual_reality_on_modern_communication"
+}
