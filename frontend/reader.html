@@ -427,10 +427,15 @@
       const midX = rect.left + rect.width / 2;
       const topY = rect.bottom + 8;
 
-      popup.style.top  = `${Math.min(topY, window.innerHeight - 60)}px`;
-      popup.style.left = `${Math.max(8, Math.min(midX, window.innerWidth - 150))}px`;
+      popup.style.top       = `${Math.min(topY, window.innerHeight - 60)}px`;
+      popup.style.left      = `${midX}px`;
       popup.style.transform = "translateX(-50%)";
       popup.classList.remove("hidden");
+
+      // Nudge popup so it stays within the viewport horizontally
+      const pr = popup.getBoundingClientRect();
+      if (pr.left < 8)                          popup.style.left = `${midX + (8 - pr.left)}px`;
+      else if (pr.right > window.innerWidth - 8) popup.style.left = `${midX - (pr.right - window.innerWidth + 8)}px`;
     });
 
     document.addEventListener("mousedown", (e) => {
