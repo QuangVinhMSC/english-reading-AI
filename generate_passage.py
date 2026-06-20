@@ -21,9 +21,10 @@ def lemmatize(word: str) -> str:
     return word
 
 # ── User settings ──────────────────────────────────────────────────────────────
-GRAMMAR_LEVEL    = "lv5"   # lv1 | lv2 | lv3 | lv4 | lv5
-VOCABULARY_LEVEL = "lv5"   # lv1 | lv2 | lv3 | lv4 | lv5
-WORD_COUNT       = 500     # target word count
+GRAMMAR_LEVEL    = "lv5"        # lv1 | lv2 | lv3 | lv4 | lv5
+VOCABULARY_LEVEL = "lv5"        # lv1 | lv2 | lv3 | lv4 | lv5
+WORD_COUNT       = 500          # target word count
+GENERATION_MODEL = "gpt-5.5"    # model used for the core passage-generation steps
 # ──────────────────────────────────────────────────────────────────────────────
 
 BASE = Path(__file__).parent
@@ -158,13 +159,12 @@ Return ONLY valid JSON:
 {{"topic": "<specific topic>", "word_ids": [<id>, ...]}}"""
 
     response = client.chat.completions.create(
-        model="gpt-4o",
+        model=GENERATION_MODEL,
         messages=[
             {"role": "system", "content": "You are an expert IELTS content creator. Return only valid JSON."},
             {"role": "user", "content": prompt},
         ],
         response_format={"type": "json_object"},
-        temperature=0.7,
     )
     data = json.loads(response.choices[0].message.content)
     return data["topic"], [int(i) for i in data["word_ids"]]
@@ -230,13 +230,12 @@ Return ONLY valid JSON:
 
 def generate_with_grammar(prompt: str) -> tuple[str, list[int]]:
     response = client.chat.completions.create(
-        model="gpt-4o",
+        model=GENERATION_MODEL,
         messages=[
             {"role": "system", "content": "You are an expert IELTS reading passage writer. Return only valid JSON."},
             {"role": "user", "content": prompt},
         ],
         response_format={"type": "json_object"},
-        temperature=0.7,
     )
     data = json.loads(response.choices[0].message.content)
     return data["passage"].strip(), [int(i) for i in data["grammar_ids"]]
@@ -274,12 +273,11 @@ Evaluate on:
 
 End with a clear list of improvements the rewriter should make."""
     response = client.chat.completions.create(
-        model="gpt-4o",
+        model=GENERATION_MODEL,
         messages=[
             {"role": "system", "content": "You are an expert IELTS passage evaluator."},
             {"role": "user", "content": eval_prompt},
         ],
-        temperature=0.3,
     )
     return response.choices[0].message.content.strip()
 
@@ -300,12 +298,11 @@ Rewrite the passage below by applying all the improvements listed in the evaluat
 
 Output only the rewritten passage."""
     response = client.chat.completions.create(
-        model="gpt-4o",
+        model=GENERATION_MODEL,
         messages=[
             {"role": "system", "content": "You are an expert IELTS reading passage writer."},
             {"role": "user", "content": regen_prompt},
         ],
-        temperature=0.7,
     )
     return response.choices[0].message.content.strip()
 

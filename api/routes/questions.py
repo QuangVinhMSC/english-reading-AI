@@ -124,6 +124,16 @@ Rules:
 - Write a clear "explanation" citing the passage section that justifies the answer.
 - Add a "quote" field: copy the exact short phrase or sentence from the passage (≤ 30 words)
   that most directly supports the answer. This must be verbatim text from the passage.
+- Mutual exclusion: include AT MOST ONE of {{main_idea, author_purpose}} in the whole set.
+  Prefer main_idea for descriptive/expository passages and author_purpose for
+  argumentative/persuasive ones. Never include both.
+- For vocabulary_in_context questions, add "target_word": the exact single word from the
+  passage whose meaning is being tested (copy it verbatim as it appears in the passage).
+- Paraphrase: question stems and MCQ options must paraphrase the passage's wording, not
+  copy phrases verbatim. The "quote" field is the ONLY place where verbatim passage text
+  belongs. Re-express ideas with different vocabulary and sentence structure so the task
+  tests comprehension, not word-matching. (For sentence_completion / short_answer the
+  expected answer may still be passage words — that is the task design — but reword the stem.)
 - Number questions starting from 1.
 
 Return ONLY valid JSON:
@@ -135,6 +145,7 @@ Return ONLY valid JSON:
       "question": "...",
       "options": [...] or null,
       "answer": "...",
+      "target_word": "...(only for vocabulary_in_context; omit otherwise)",
       "explanation": "...",
       "quote": "...verbatim passage text..."
     }}
@@ -153,7 +164,23 @@ Return ONLY valid JSON:
         response_format={"type": "json_object"},
         temperature=0.4,
     )
-    return json.loads(response.choices[0].message.content)
+    return _dedupe_main_purpose(json.loads(response.choices[0].message.content))
+
+
+def _dedupe_main_purpose(data: dict) -> dict:
+    """Keep at most one of {main_idea, author_purpose}; renumber ids contiguously."""
+    seen = False
+    kept = []
+    for q in data.get("questions", []):
+        if q.get("type") in ("main_idea", "author_purpose"):
+            if seen:
+                continue
+            seen = True
+        kept.append(q)
+    for i, q in enumerate(kept, 1):
+        q["id"] = i
+    data["questions"] = kept
+    return data
 
 
 def _grade_text_answers(items: list[dict]) -> None:

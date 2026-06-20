@@ -20,12 +20,13 @@
     <a href="/" class="text-sm text-gray-500 hover:text-gray-800">Generate</a>
     <a href="/passages" class="text-sm text-gray-500 hover:text-gray-800">Library</a>
     <a href="/stats" class="text-sm text-gray-500 hover:text-gray-800">Stats</a>
+    <span id="reader_tab_slot" class="contents"></span>
     <span class="mx-2 text-gray-200">|</span>
     <span id="nav_title" class="text-sm text-gray-600 truncate max-w-xs"></span>
   </nav>
 
   <!-- Three panels -->
-  <div class="flex flex-1 min-h-0 overflow-hidden">
+  <div id="reader_scope" class="flex flex-1 min-h-0 overflow-hidden">
 
     <!-- LEFT: Passage -->
     <div class="panel w-[38%] bg-white border-r border-gray-200 overflow-y-auto">
@@ -147,10 +148,37 @@
       </svg>
       Listen
     </button>
+    <button id="chat_btn" onclick="triggerChat()"
+      class="flex items-center gap-1.5 px-3 py-1.5 text-white text-xs font-medium hover:bg-gray-700 rounded-md transition-colors">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M8 10h.01M12 10h.01M16 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0zM3 12c0 1.6.4 3.1 1.1 4.4L3 21l4.6-1.1A9 9 0 0021 12"/>
+      </svg>
+      Chat
+    </button>
   </div>
 
   <!-- Boost toast -->
   <div id="boost_toast" class="hidden fixed bottom-6 left-6 z-50 px-4 py-2 rounded-lg shadow-lg text-sm font-medium text-white transition-all"></div>
+
+  <!-- Chat widget -->
+  <div id="chat_widget" class="hidden fixed bottom-6 right-6 z-50 w-80 max-h-[60vh] flex flex-col
+       bg-white rounded-xl shadow-2xl border border-gray-200">
+    <div class="flex items-center justify-between px-3 py-2 border-b border-gray-100">
+      <span class="text-sm font-semibold text-gray-700">💬 Tutor Chat</span>
+      <button onclick="toggleChat(false)" class="text-gray-400 hover:text-gray-600 text-lg leading-none">—</button>
+    </div>
+    <div id="chat_log" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm"></div>
+    <form id="chat_form" class="p-2 border-t border-gray-100 flex gap-2" onsubmit="sendChat(event)">
+      <input id="chat_input" class="flex-1 border border-gray-200 rounded-lg px-2 py-1 text-sm
+        focus:outline-none focus:border-blue-400" placeholder="Hỏi gì đó…" />
+      <button class="px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">→</button>
+    </form>
+  </div>
+  <!-- Floating launcher (when widget hidden) -->
+  <button id="chat_fab" onclick="toggleChat(true)"
+    class="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-blue-600 text-white shadow-lg
+    hover:bg-blue-700 flex items-center justify-center text-xl">💬</button>
 
   <script src="/static/app.js"></script>
   <script>
@@ -172,6 +200,10 @@
 
       document.title = `${data.topic} — IELTS Reader`;
       document.getElementById("nav_title").textContent = data.topic;
+
+      // Persist the open passage so the Reader tab survives navigation (Req 2)
+      localStorage.setItem("open_reader", JSON.stringify({ slug, topic: data.topic }));
+      if (typeof renderReaderTab === "function") renderReaderTab();
       document.getElementById("p_title").textContent   = data.topic;
       document.getElementById("p_badges").innerHTML = [
         levelBadge(data.grammar_level, "Grammar"),
@@ -411,8 +443,13 @@
         hidePopup(); return;
       }
 
-      const passageEl = document.getElementById("p_text");
-      if (!passageEl.contains(sel.anchorNode)) {
+      // Allow selections anywhere in the reader (passage, questions, grammar,
+      // explanation panel) — excluding form fields, the chat widget and the popup. (Req 1)
+      const scope = document.getElementById("reader_scope");
+      const node  = sel.anchorNode;
+      const el    = node.nodeType === 1 ? node : node.parentElement;
+      if (!scope.contains(node) ||
+          (el && el.closest("input, textarea, #chat_widget, #sel_popup"))) {
         hidePopup(); return;
       }
 
@@ -676,9 +713,76 @@
       });
     }
 
+    // ── Chat (Req 5) ───────────────────────────────────────────────────────────
+
+    let chatHistory = [];   // [{role, content}]
+
+    function triggerChat() {
+      hidePopup();
+      toggleChat(true);
+      const input = document.getElementById("chat_input");
+      input.value = currentSel ? `Giải thích: "${currentSel}"` : "";
+      input.focus();
+    }
+
+    function toggleChat(show) {
+      document.getElementById("chat_widget").classList.toggle("hidden", !show);
+      document.getElementById("chat_fab").classList.toggle("hidden", show);
+    }
+
+    async function sendChat(e) {
+      e.preventDefault();
+      const input = document.getElementById("chat_input");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      appendChat("user", text);
+      chatHistory.push({ role: "user", content: text });
+      const typing = appendChat("assistant", "…");
+      try {
+        const data = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: chatHistory, passage: passageText, selection: currentSel }),
+        }).then(r => r.json());
+        typing.textContent = data.reply;
+        chatHistory.push({ role: "assistant", content: data.reply });
+      } catch {
+        typing.textContent = "⚠️ Lỗi kết nối.";
+      }
+    }
+
+    function appendChat(role, text) {
+      const log = document.getElementById("chat_log");
+      const bubble = document.createElement("div");
+      bubble.className = role === "user"
+        ? "ml-auto max-w-[85%] bg-blue-600 text-white rounded-lg px-2.5 py-1.5"
+        : "mr-auto max-w-[85%] bg-gray-100 text-gray-800 rounded-lg px-2.5 py-1.5 whitespace-pre-wrap";
+      bubble.textContent = text;
+      log.appendChild(bubble);
+      log.scrollTop = log.scrollHeight;
+      return bubble;
+    }
+
+    // ── Bold tested words (Req 4) ────────────────────────────────────────────────
+
+    function highlightTestedWords() {
+      const targets = questions.filter(q => q.target_word).map(q => q.target_word);
+      if (!targets.length) return;
+      const re = new RegExp(`\\b(${targets.map(escapeRe).join("|")})\\b`, "gi");
+      document.querySelectorAll("#p_text p").forEach(p => {
+        p.innerHTML = p.innerHTML.replace(re,
+          m => `<strong class="font-bold text-gray-900">${m}</strong>`);
+      });
+    }
+    function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
     // ── Init ──────────────────────────────────────────────────────────────────
-    loadPassage();
-    loadQuestions();
+    (async () => {
+      await loadPassage();
+      await loadQuestions();
+      highlightTestedWords();
+    })();
   </script>
 </body>
 </html>
