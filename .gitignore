@@ -18,3 +18,9 @@ exe/build/
 exe/dist/
 exe/stage/
 exe/*.zip
+
+# Personal files (not part of the project)
+CV.html
+CV2.pdf
+# Throwaway test screenshots
+test_*.png
