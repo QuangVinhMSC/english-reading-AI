@@ -1,65 +1,117 @@
 ============================================================
-  IELTS Reading - Read me first
+  IELTS Reading Practice — Read Me First
 ============================================================
 
-QUICK START (3 steps)
+A desktop app that generates IELTS Academic Reading passages at
+the level you choose, then lets you practise with comprehension
+questions, instant word / sentence explanations (with Vietnamese
+translation), grammar notes, and vocabulary tracking — all in your
+web browser, running locally on your own computer.
 
-1) EXTRACT TO A SHORT FOLDER
-   Unzip this to a short path such as  C:\Apps\IELTS-Reading
-   Avoid very deep folders - Windows has a 260-character path
-   limit and the app contains many nested files. A folder like
-   C:\Apps\  or your Desktop is fine.
-
-2) SET YOUR OPENAI API KEY
-   The app needs your own OpenAI key to generate passages,
-   questions and explanations.
-   - Get a key at: https://platform.openai.com/account/api-keys
-   - Open the file:  _internal\.env
-   - Replace the placeholder so the line reads:
-        OPENAI_API_KEY=sk-...your real key...
-   - Save it as plain UTF-8 *without a BOM*:
-        Notepad -> File -> Save As -> Encoding: "ANSI" or "UTF-8"
-        (do NOT choose "UTF-8 with BOM")
-   - After saving, RESTART the app.
-
-   EASIER: you can instead set the key inside the app - open the
-   "Config" tab (top nav), paste your key and click Confirm. This
-   applies immediately, no restart needed.
-
-   If no key is set, the app still runs; AI actions send you to the
-   Config tab, and a small red notice appears at the bottom-right.
-
-3) RUN
-   Double-click  IELTS-Reading.exe
-   Your browser opens to the app automatically. There is no
-   console window.
-   TO QUIT: simply close the browser tab/window - the app shuts
-   itself down a few seconds later.
 
 ------------------------------------------------------------
-OPTIONAL: GOOGLE DRIVE SYNC
+QUICK START (3 steps)
+------------------------------------------------------------
 
-To back up and sync your data (passages, vocabulary, scores,
-and your API key) to your own Google Drive:
-   - In the app, click  "Sign in to Drive"  (top-right) - one time
-   - Sign in to Google and approve access in the browser.
-   - Then open the "Config" tab to manage your backup.
-Sync progress shows at the bottom-left of the app. Once set up,
-your data is backed up automatically after each change. Keep this
-private - it stores your API key and data on your Drive.
+1) EXTRACT TO A SHORT FOLDER
+   Unzip this to a short path such as   C:\Apps\IELTS-Reading
+   Windows limits paths to 260 characters and the app has many
+   nested files, so avoid very deep folders. Your Desktop is fine.
 
-ON A SECOND COMPUTER: install the app, click "Sign in to Drive",
-then open Config. It compares this computer's data with your Drive
-backup and lets you choose which to keep. You can also load your
-API key from the Drive backup, and sign out / switch account, all
-in the Config tab.
+2) RUN
+   Double-click   IELTS-Reading.exe
+   Your browser opens to the app automatically. There is no
+   console window.
+   TO QUIT: close the browser tab — the app shuts itself down a
+   few seconds later.
+
+3) ADD YOUR OPENAI API KEY
+   The app opens and works without a key, but the AI features
+   (generating passages, questions, explanations) need one — it is
+   your own key, and you are billed by OpenAI for what you use.
+     - Get a key at:  https://platform.openai.com/account/api-keys
+     - In the app, open the  Config  tab, paste your key, and click
+       Confirm. It activates immediately — no restart needed.
+   If no key is set, a small red note appears at the bottom-right;
+   click it to jump straight to Config.
+
+
+------------------------------------------------------------
+USING THE APP
+------------------------------------------------------------
+
+The top bar has tabs. They KEEP THEIR STATE when you switch — for
+example, a passage keeps generating while you look at another tab,
+and you come back to it still in progress.
+
+• GENERATE
+    Choose grammar level, vocabulary level, word count and domain,
+    then click Generate Passage. Progress is shown step by step;
+    when it finishes, click "Open in Reader".
+
+• LIBRARY
+    Every passage you have generated. Click a card to preview it,
+    or "Open in Reader" to study it.
+
+• READER  (three panels)
+    Left — the passage. Select any word or sentence to get a popup:
+        Boost   — raise that word's priority in future passages
+        Explain — meaning + Vietnamese translation + grammar, in a
+                  tab where you can ask follow-up questions
+        Listen  — hear it pronounced
+    Middle — comprehension questions. Answer them, click Submit for
+        a score, per-question explanations, and the grammar points
+        used in the passage.
+    Right — your explanation tabs and follow-up chat.
+
+• CONFIG
+    Your API key, which AI model each feature uses, and Google
+    Drive backup & sync.
+
+
+------------------------------------------------------------
+SAVING YOUR PROGRESS
+------------------------------------------------------------
+
+Everything you create — passages, answers, scores, boosted words,
+and discovered vocabulary — is stored inside the  _internal\
+folder next to the app and persists between runs. Back up that
+folder to keep your progress, or use Google Drive sync below.
+
+
+------------------------------------------------------------
+GOOGLE DRIVE BACKUP & SYNC  (optional)
+------------------------------------------------------------
+
+Keep your data (and your API key) on your own Google Drive so it
+survives reinstalls and moves between computers.
+
+  1. Click  "Sign in to Drive"  (top-right) and approve access in
+     your browser. You only do this once.
+  2. Open the  Config  tab to manage your backup:
+       - First time: click Upload to create your cloud backup.
+       - On another computer: Config compares this computer's data
+         with the Drive backup and lets you choose which to keep.
+         You can also load your API key from the backup.
+
+  After setup, your data is backed up automatically after each
+  change (progress shows at the bottom-left). You can sign out or
+  switch Google account any time from the Config tab.
+
+  Keep this Drive folder PRIVATE — it stores your API key.
+
 
 ------------------------------------------------------------
 TROUBLESHOOTING
+------------------------------------------------------------
 
-- Red notice (bottom-right) about the API key -> set your key
-  (step 2, or the Config tab - no restart needed).
-- Logs are written to  _internal\app.log
-- Your progress (new passages, scores, boosted words) is stored
-  in  _internal\  - back up that folder to keep it.
+• Small red note (bottom-right) about the API key
+      -> Set your key in the Config tab (no restart needed).
+• An AI action does nothing or sends you to Config
+      -> No valid key yet; add one in Config.
+• The browser didn't open
+      -> Open   http://127.0.0.1:8000   manually.
+• Keep your progress when reinstalling
+      -> Back up the  _internal\  folder, or use Drive sync.
+
 ============================================================

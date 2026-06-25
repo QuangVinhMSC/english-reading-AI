@@ -3,209 +3,424 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IELTS Passage Generator</title>
+  <title>IELTS Generator</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .panel { display: flex; flex-direction: column; min-height: 0; }
+    .score-ring { transform: rotate(-90deg); transform-origin: 50% 50%; }
+    .fade-in { animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  </style>
 </head>
-<body class="bg-gray-50 min-h-screen">
+<body class="bg-gray-100 h-screen flex flex-col overflow-hidden">
 
-  <nav class="bg-white border-b border-gray-200 px-6 py-3 flex items-center gap-6">
+  <!-- Shell nav (hash routes; panels stay alive on switch) -->
+  <nav class="bg-white border-b border-gray-200 px-6 py-3 flex items-center gap-6 shrink-0 z-20">
     <span class="font-semibold text-gray-800 mr-2">IELTS Generator</span>
-    <a href="/" class="text-sm text-gray-500 hover:text-gray-800">Generate</a>
-    <a href="/passages" class="text-sm text-gray-500 hover:text-gray-800">Library</a>
-    <a href="/stats" class="text-sm text-gray-500 hover:text-gray-800">Stats</a>
+    <a href="#/generate" data-route="generate" class="text-sm text-gray-500 hover:text-gray-800">Generate</a>
+    <a href="#/library"  data-route="library"  class="text-sm text-gray-500 hover:text-gray-800">Library</a>
+    <a href="#/stats"    data-route="stats"    class="text-sm text-gray-500 hover:text-gray-800">Stats</a>
+    <a href="#/config"   data-route="config"   class="text-sm text-gray-500 hover:text-gray-800">Config</a>
     <span id="reader_tab_slot" class="contents"></span>
+    <button id="drive_btn" onclick="onDriveClick()"
+      class="ml-auto text-sm px-2.5 py-1 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50">
+      ☁ Sign in to Drive</button>
   </nav>
 
-  <div class="max-w-7xl mx-auto px-6 py-8 flex gap-8 items-start">
+  <main id="panes" class="flex-1 min-h-0 relative">
 
-    <!-- Config panel -->
-    <div class="w-64 shrink-0">
-      <div class="bg-white rounded-xl border border-gray-200 p-5 sticky top-8">
-        <h2 class="font-semibold text-gray-700 mb-4 text-sm uppercase tracking-wide">Configuration</h2>
-        <div class="space-y-4">
+    <!-- ════════════ GENERATE ════════════ -->
+    <section id="pane-generate" class="pane absolute inset-0 overflow-y-auto bg-gray-50">
+      <div class="max-w-7xl mx-auto px-6 py-8 flex gap-8 items-start">
 
-          <div>
-            <label class="block text-xs font-medium text-gray-500 mb-1">Grammar Level</label>
-            <select id="grammar_level" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="lv1">lv1 — B1+</option>
-              <option value="lv2">lv2 — B2−</option>
-              <option value="lv3">lv3 — B2</option>
-              <option value="lv4">lv4 — B2+</option>
-              <option value="lv5" selected>lv5 — C1</option>
-            </select>
+        <!-- Config panel -->
+        <div class="w-64 shrink-0">
+          <div class="bg-white rounded-xl border border-gray-200 p-5 sticky top-8">
+            <h2 class="font-semibold text-gray-700 mb-4 text-sm uppercase tracking-wide">Configuration</h2>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-medium text-gray-500 mb-1">Grammar Level</label>
+                <select id="grammar_level" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="lv1">lv1 — B1+</option>
+                  <option value="lv2">lv2 — B2−</option>
+                  <option value="lv3">lv3 — B2</option>
+                  <option value="lv4">lv4 — B2+</option>
+                  <option value="lv5" selected>lv5 — C1</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-500 mb-1">Vocabulary Level</label>
+                <select id="vocab_level" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="lv1">lv1 — B1+</option>
+                  <option value="lv2">lv2 — B2−</option>
+                  <option value="lv3">lv3 — B2</option>
+                  <option value="lv4">lv4 — B2+</option>
+                  <option value="lv5" selected>lv5 — C1</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-500 mb-1">Word Count</label>
+                <input id="word_count" type="number" value="500" min="200" max="1000" step="50"
+                  class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-500 mb-1">Domain</label>
+                <select id="domain" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="">Random</option>
+                  <option>Science</option><option>Technology</option><option>Health</option>
+                  <option>Psychology</option><option>Education</option><option>Environment</option>
+                  <option>History</option><option>Business</option><option>Economics</option>
+                  <option>Sociology</option><option>Law</option><option>Politics</option>
+                  <option>Crime</option><option>Culture</option><option>Art</option>
+                  <option>Media</option><option>Transportation</option><option>Sports</option>
+                  <option>Travel</option><option>Architecture</option>
+                </select>
+              </div>
+              <button id="gen_btn" onclick="Gen.start()"
+                class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-medium py-2.5 rounded-lg text-sm transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                Generate Passage
+              </button>
+            </div>
           </div>
+        </div>
 
-          <div>
-            <label class="block text-xs font-medium text-gray-500 mb-1">Vocabulary Level</label>
-            <select id="vocab_level" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="lv1">lv1 — B1+</option>
-              <option value="lv2">lv2 — B2−</option>
-              <option value="lv3">lv3 — B2</option>
-              <option value="lv4">lv4 — B2+</option>
-              <option value="lv5" selected>lv5 — C1</option>
-            </select>
+        <!-- Right pane -->
+        <div class="flex-1 min-w-0 space-y-5">
+          <div id="progress_wrap" class="hidden bg-white rounded-xl border border-gray-200 p-5">
+            <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Progress</h3>
+            <div id="progress_log" class="space-y-1.5 font-mono text-sm text-gray-700"></div>
           </div>
-
-          <div>
-            <label class="block text-xs font-medium text-gray-500 mb-1">Word Count</label>
-            <input id="word_count" type="number" value="500" min="200" max="1000" step="50"
-              class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <div id="passage_wrap" class="hidden bg-white rounded-xl border border-gray-200 p-6">
+            <div class="flex items-start justify-between gap-4 mb-4">
+              <div>
+                <h2 id="gen_title" class="text-lg font-semibold text-gray-800 leading-snug"></h2>
+                <div id="gen_badges" class="flex flex-wrap gap-1.5 mt-2"></div>
+              </div>
+              <span id="gen_wc" class="text-xs text-gray-400 shrink-0 mt-1"></span>
+            </div>
+            <div id="gen_text" class="text-gray-700 text-sm leading-7 space-y-3"></div>
           </div>
-
-          <div>
-            <label class="block text-xs font-medium text-gray-500 mb-1">Domain</label>
-            <select id="domain" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="">Random</option>
-              <option>Science</option><option>Technology</option><option>Health</option>
-              <option>Psychology</option><option>Education</option><option>Environment</option>
-              <option>History</option><option>Business</option><option>Economics</option>
-              <option>Sociology</option><option>Law</option><option>Politics</option>
-              <option>Crime</option><option>Culture</option><option>Art</option>
-              <option>Media</option><option>Transportation</option><option>Sports</option>
-              <option>Travel</option><option>Architecture</option>
-            </select>
+          <div id="empty_state" class="flex flex-col items-center justify-center py-28 text-gray-300">
+            <svg class="w-14 h-14 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <p class="text-sm">Configure settings and click Generate</p>
           </div>
-
-          <button id="gen_btn" onclick="startGeneration()"
-            class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-medium py-2.5 rounded-lg text-sm transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
-            Generate Passage
-          </button>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Right pane -->
-    <div class="flex-1 min-w-0 space-y-5">
-
-      <!-- Progress log -->
-      <div id="progress_wrap" class="hidden bg-white rounded-xl border border-gray-200 p-5">
-        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Progress</h3>
-        <div id="progress_log" class="space-y-1.5 font-mono text-sm text-gray-700"></div>
+    <!-- ════════════ LIBRARY ════════════ -->
+    <section id="pane-library" class="pane absolute inset-0 overflow-y-auto bg-gray-50 hidden">
+      <div class="max-w-6xl mx-auto px-6 py-8">
+        <div class="flex items-center justify-between mb-6">
+          <h1 class="text-xl font-semibold text-gray-800">Passage Library</h1>
+          <span id="count" class="text-sm text-gray-400"></span>
+        </div>
+        <div id="grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="empty" class="hidden flex flex-col items-center justify-center py-28 text-gray-300">
+          <svg class="w-14 h-14 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"
+              d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z" />
+          </svg>
+          <p class="text-sm">No passages yet — go generate one!</p>
+        </div>
       </div>
+    </section>
 
-      <!-- Passage -->
-      <div id="passage_wrap" class="hidden bg-white rounded-xl border border-gray-200 p-6">
-        <div class="flex items-start justify-between gap-4 mb-4">
-          <div>
-            <h2 id="p_title" class="text-lg font-semibold text-gray-800 leading-snug"></h2>
+    <!-- ════════════ STATS ════════════ -->
+    <section id="pane-stats" class="pane absolute inset-0 overflow-y-auto bg-gray-50 hidden">
+      <div class="max-w-6xl mx-auto px-6 py-8">
+        <div class="flex items-center justify-between mb-6">
+          <h1 class="text-xl font-semibold text-gray-800">Database Stats</h1>
+        </div>
+        <div class="grid grid-cols-2 gap-6 mb-6">
+          <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <h2 class="font-semibold text-gray-700 text-sm mb-4">Vocabulary Coverage</h2>
+            <div class="flex items-center gap-6">
+              <div class="relative shrink-0">
+                <svg width="80" height="80" viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e5e7eb" stroke-width="3"/>
+                  <circle id="vocab_ring" cx="18" cy="18" r="15.9" fill="none" stroke="#6366f1"
+                    stroke-width="3" stroke-linecap="round" stroke-dasharray="0,100" class="score-ring"/>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span id="vocab_pct" class="text-sm font-bold text-gray-800">–</span>
+                </div>
+              </div>
+              <div class="space-y-2 text-sm">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0"></span>
+                  <span class="text-gray-500">Appeared <strong id="vocab_appeared" class="text-gray-800 ml-1">–</strong></span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-gray-200 shrink-0"></span>
+                  <span class="text-gray-500">Not yet <strong id="vocab_not_yet" class="text-gray-800 ml-1">–</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <h2 class="font-semibold text-gray-700 text-sm mb-4">Grammar Coverage</h2>
+            <div class="flex items-center gap-6">
+              <div class="relative shrink-0">
+                <svg width="80" height="80" viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e5e7eb" stroke-width="3"/>
+                  <circle id="grammar_ring" cx="18" cy="18" r="15.9" fill="none" stroke="#10b981"
+                    stroke-width="3" stroke-linecap="round" stroke-dasharray="0,100" class="score-ring"/>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span id="grammar_pct" class="text-sm font-bold text-gray-800">–</span>
+                </div>
+              </div>
+              <div class="space-y-2 text-sm">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                  <span class="text-gray-500">Appeared <strong id="grammar_appeared" class="text-gray-800 ml-1">–</strong></span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-gray-200 shrink-0"></span>
+                  <span class="text-gray-500">Not yet <strong id="grammar_not_yet" class="text-gray-800 ml-1">–</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <h2 class="font-semibold text-gray-700 text-sm mb-3">words.db — by CEFR</h2>
+            <table class="w-full text-sm">
+              <thead><tr class="text-xs text-gray-400 border-b border-gray-100">
+                <th class="text-left pb-2">Level</th><th class="text-right pb-2">Count</th>
+                <th class="text-right pb-2">% Seen</th><th class="text-right pb-2">Avg Weight</th>
+              </tr></thead>
+              <tbody id="words_cefr"></tbody>
+            </table>
+          </div>
+          <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <h2 class="font-semibold text-gray-700 text-sm mb-3">grammar.db — by CEFR</h2>
+            <table class="w-full text-sm">
+              <thead><tr class="text-xs text-gray-400 border-b border-gray-100">
+                <th class="text-left pb-2">Level</th><th class="text-right pb-2">Count</th>
+                <th class="text-right pb-2">% Seen</th><th class="text-right pb-2">Avg Weight</th>
+              </tr></thead>
+              <tbody id="grammar_cefr"></tbody>
+            </table>
+            <h2 class="font-semibold text-gray-700 text-sm mt-6 mb-3">newwords.db — by CEFR</h2>
+            <table class="w-full text-sm">
+              <thead><tr class="text-xs text-gray-400 border-b border-gray-100">
+                <th class="text-left pb-2">Level</th><th class="text-right pb-2">Count</th>
+              </tr></thead>
+              <tbody id="newwords_cefr"></tbody>
+              <tfoot><tr id="newwords_total" class="text-xs text-gray-400 border-t border-gray-100"></tr></tfoot>
+            </table>
+          </div>
+          <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <h2 class="font-semibold text-gray-700 text-sm mb-3">words.db — by Domain</h2>
+            <table class="w-full text-sm">
+              <thead><tr class="text-xs text-gray-400 border-b border-gray-100">
+                <th class="text-left pb-2">Domain</th><th class="text-right pb-2">Count</th>
+                <th class="text-right pb-2">% Seen</th><th class="text-right pb-2">Avg W</th>
+              </tr></thead>
+              <tbody id="words_domain"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════ CONFIG ════════════ -->
+    <section id="pane-config" class="pane absolute inset-0 overflow-y-auto bg-gray-50 hidden">
+      <div class="max-w-5xl mx-auto px-6 py-8 space-y-6">
+        <h1 class="text-xl font-semibold text-gray-800">Configuration</h1>
+
+        <div class="bg-white rounded-xl border border-gray-200 p-5">
+          <h2 class="font-semibold text-gray-700 text-sm mb-1">OpenAI API Key</h2>
+          <p id="key_state" class="text-sm text-gray-500 mb-3">—</p>
+          <div class="flex gap-2 mb-2">
+            <button id="key_drive_btn" onclick="Cfg.loadKeyFromDrive()"
+              class="text-sm px-3 py-1.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+              title="Load the key from your Drive backup">Drive</button>
+            <button id="key_confirm_btn" onclick="Cfg.confirmKey()"
+              class="text-sm px-3 py-1.5 rounded-md bg-blue-600 text-white hover:bg-blue-700">Confirm</button>
+          </div>
+          <input id="key_input" type="password" autocomplete="off" placeholder="sk-…  (paste your key)"
+            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-blue-400" />
+          <p class="text-xs text-gray-400 mt-2">
+            Get a key at platform.openai.com/account/api-keys. The app works without a key,
+            but AI features (passages, questions, explanations) need one.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-200 p-5">
+          <h2 class="font-semibold text-gray-700 text-sm mb-1">AI Models</h2>
+          <p class="text-xs text-gray-400 mb-3">
+            Choose which model each feature uses. Add or remove model names in the list at the bottom,
+            then pick them from the dropdowns. Changes apply on the next request.
+          </p>
+          <div id="models_rows" class="space-y-2 text-sm">Loading…</div>
+          <label class="block text-xs text-gray-500 mt-4 mb-1">Available models (comma-separated)</label>
+          <input id="models_available" type="text"
+            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-blue-400" />
+          <div class="flex items-center gap-3 mt-3">
+            <button onclick="Cfg.saveModels()"
+              class="text-sm px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700">Save models</button>
+            <span id="models_status" class="text-xs text-gray-400"></span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-200 p-5">
+          <h2 class="font-semibold text-gray-700 text-sm mb-3">Google Drive backup &amp; sync</h2>
+          <div id="drive_data_section" class="text-sm text-gray-500">Loading…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════ READER ════════════ -->
+    <section id="pane-reader" class="pane absolute inset-0 hidden">
+      <div id="reader_scope" class="flex h-full overflow-hidden">
+
+        <!-- LEFT: Passage -->
+        <div class="panel w-[38%] bg-white border-r border-gray-200 overflow-y-auto">
+          <div class="p-5 pb-2 border-b border-gray-100 shrink-0">
+            <h2 id="p_title" class="font-semibold text-gray-800 text-base leading-snug"></h2>
             <div id="p_badges" class="flex flex-wrap gap-1.5 mt-2"></div>
+            <div id="boosted_words" class="hidden mt-3"></div>
           </div>
-          <span id="p_wc" class="text-xs text-gray-400 shrink-0 mt-1"></span>
+          <div id="p_text" class="p-5 text-gray-700 text-sm leading-8 space-y-4 select-text cursor-text"></div>
         </div>
-        <div id="p_text" class="text-gray-700 text-sm leading-7 space-y-3"></div>
-      </div>
 
-      <!-- Empty state -->
-      <div id="empty_state" class="flex flex-col items-center justify-center py-28 text-gray-300">
-        <svg class="w-14 h-14 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"
-            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-        <p class="text-sm">Configure settings and click Generate</p>
+        <!-- CENTER: Q&A -->
+        <div class="panel w-[32%] bg-white border-r border-gray-200">
+          <div class="px-4 py-3 border-b border-gray-100 shrink-0 flex items-center justify-between">
+            <div>
+              <h3 class="font-semibold text-gray-700 text-sm">Reading Questions</h3>
+              <p id="qa_progress" class="text-xs text-gray-400 mt-0.5">Loading…</p>
+            </div>
+            <button id="submit_btn" onclick="Rdr.submitAnswers()" disabled
+              class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0">
+              Submit
+            </button>
+          </div>
+          <div class="flex-1 overflow-y-auto">
+            <div id="qa_loading" class="flex flex-col items-center justify-center h-48 text-gray-400">
+              <div class="w-6 h-6 border-2 border-blue-400 border-t-transparent rounded-full animate-spin mb-3"></div>
+              <p class="text-xs">Generating questions…</p>
+            </div>
+            <div id="qa_list" class="hidden p-4 space-y-5"></div>
+            <div id="qa_results" class="hidden">
+              <div class="flex items-center gap-4 p-4 border-b border-gray-100">
+                <div class="relative shrink-0">
+                  <svg width="64" height="64" viewBox="0 0 36 36">
+                    <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e5e7eb" stroke-width="3"/>
+                    <circle id="qa_score_ring" cx="18" cy="18" r="15.9" fill="none" stroke-width="3"
+                      stroke-linecap="round" stroke-dasharray="0,100" class="score-ring transition-all duration-700"/>
+                  </svg>
+                  <span id="qa_score_num" class="absolute inset-0 flex items-center justify-center text-sm font-bold text-gray-800"></span>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Your Score</p>
+                  <p id="qa_score_label" class="text-xs text-gray-500 mt-0.5"></p>
+                  <button onclick="Rdr.resetQuiz()" class="mt-1.5 text-xs text-blue-500 hover:text-blue-700 underline">Try Again</button>
+                </div>
+              </div>
+              <div id="qa_results_list" class="p-4 space-y-4"></div>
+              <details id="grammar_section" class="border-t border-gray-100">
+                <summary class="px-4 py-2.5 flex items-center justify-between cursor-pointer select-none hover:bg-gray-50 list-none">
+                  <span class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Grammar in This Passage</span>
+                  <span id="grammar_count_badge" class="text-xs text-gray-400"></span>
+                </summary>
+                <div id="grammar_list" class="px-4 pb-4 space-y-3"></div>
+              </details>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Explanation sessions -->
+        <div class="panel flex-1 bg-gray-50">
+          <div id="exp_tabs" class="hidden shrink-0 flex items-stretch overflow-x-auto border-b border-gray-200 bg-white"></div>
+          <div class="flex-1 overflow-y-auto min-h-0">
+            <div id="exp_idle" class="flex flex-col items-center justify-center h-full text-gray-300 p-8">
+              <svg class="w-10 h-10 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              <p class="text-sm text-center">Bôi đen từ hoặc câu trong bài đọc để xem giải thích</p>
+            </div>
+            <div id="exp_loading" class="hidden flex items-center justify-center p-10">
+              <div class="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+            </div>
+            <div id="exp_content" class="hidden p-5 fade-in"></div>
+          </div>
+          <form id="exp_followup" class="hidden shrink-0 p-2 border-t border-gray-100 flex gap-2 bg-white"
+                onsubmit="Rdr.sendFollowup(event)">
+            <input id="exp_followup_input" autocomplete="off"
+              class="flex-1 border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-blue-400"
+              placeholder="Hỏi thêm về mục này…" />
+            <button class="px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">→</button>
+          </form>
+        </div>
+
       </div>
+    </section>
+
+  </main>
+
+  <!-- ════════════ Body-level overlays (fixed; never inside a hidden pane) ════ -->
+  <!-- Library modal -->
+  <div id="modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onclick="Lib.closeModal(event)">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="p-6 border-b border-gray-100 flex items-start justify-between gap-4">
+        <div>
+          <h2 id="modal_title" class="text-lg font-semibold text-gray-800 leading-snug"></h2>
+          <div id="modal_badges" class="flex flex-wrap gap-1.5 mt-2"></div>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <span id="modal_wc" class="text-xs text-gray-400"></span>
+          <button onclick="Lib.closeModal()" class="text-gray-400 hover:text-gray-600 text-xl leading-none">✕</button>
+        </div>
+      </div>
+      <div id="modal_text" class="p-6 overflow-y-auto text-gray-700 text-sm leading-7 space-y-3"></div>
     </div>
   </div>
 
+  <!-- Stats toast -->
+  <div id="toast" class="hidden fixed top-5 right-5 bg-green-600 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg z-50"></div>
+
+  <!-- Reader selection popup -->
+  <div id="sel_popup" class="hidden fixed z-50 bg-gray-900 rounded-lg shadow-2xl flex gap-0.5 p-1" style="pointer-events:auto">
+    <button id="boost_btn" onclick="Rdr.triggerBoost()"
+      class="hidden items-center gap-1.5 px-3 py-1.5 text-white text-xs font-medium hover:bg-gray-700 rounded-md transition-colors">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
+      </svg>Boost
+    </button>
+    <button onclick="Rdr.triggerExplain()"
+      class="flex items-center gap-1.5 px-3 py-1.5 text-white text-xs font-medium hover:bg-gray-700 rounded-md transition-colors">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+      </svg>Explain
+    </button>
+    <button id="listen_btn" onclick="Rdr.triggerListen()"
+      class="flex items-center gap-1.5 px-3 py-1.5 text-white text-xs font-medium hover:bg-gray-700 rounded-md transition-colors">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M15.536 8.464a5 5 0 010 7.072M12 6v12m-3.536-9.536a5 5 0 000 7.072"/>
+      </svg>Listen
+    </button>
+  </div>
+
+  <!-- Reader boost toast -->
+  <div id="boost_toast" class="hidden fixed bottom-6 left-6 z-50 px-4 py-2 rounded-lg shadow-lg text-sm font-medium text-white transition-all"></div>
+
   <script src="/static/app.js"></script>
-  <script>
-    const STEP_ICONS = ["", "⚙️", "📚", "🎯", "📝", "✍️", "🔍", "✨", "🔗", "💾"];
-    let currentTopic = "";
-
-    async function startGeneration() {
-      if (!(await requireKey())) return;
-      const btn = document.getElementById("gen_btn");
-      btn.disabled = true;
-      btn.textContent = "Generating…";
-
-      document.getElementById("empty_state").classList.add("hidden");
-      document.getElementById("passage_wrap").classList.add("hidden");
-
-      const log = document.getElementById("progress_log");
-      log.innerHTML = "";
-      document.getElementById("progress_wrap").classList.remove("hidden");
-
-      const params = new URLSearchParams({
-        grammar_level: document.getElementById("grammar_level").value,
-        vocab_level:   document.getElementById("vocab_level").value,
-        word_count:    document.getElementById("word_count").value,
-        domain:        document.getElementById("domain").value,
-      });
-
-      const es = new EventSource(`/api/generate?${params}`);
-
-      es.onmessage = (e) => {
-        const data = JSON.parse(e.data);
-
-        if (data.error) {
-          appendLog(log, null, null, "Error", data.error, true);
-          es.close();
-          resetBtn(btn);
-          return;
-        }
-
-        if (data.topic) currentTopic = data.topic;
-
-        appendLog(log, data.step, data.total, data.label, data.detail);
-
-        if (data.step === data.total && data.passage) {
-          showPassage(data);
-          es.close();
-          resetBtn(btn);
-        }
-      };
-
-      es.onerror = () => {
-        appendLog(log, null, null, "Connection lost", "", true);
-        es.close();
-        resetBtn(btn);
-      };
-    }
-
-    function appendLog(log, step, total, label, detail, isError = false) {
-      const row = document.createElement("div");
-      const icon = step ? STEP_ICONS[step] || "•" : "•";
-      const prefix = step ? `<span class="text-gray-400 select-none">[${step}/${total}]</span> ` : "";
-      const labelClass = isError ? "text-red-600 font-medium" : "font-medium";
-      const detailHtml = detail ? `<span class="text-gray-500 font-normal"> — ${detail}</span>` : "";
-      row.innerHTML = `${prefix}<span class="text-gray-700">${icon} <span class="${labelClass}">${label}</span>${detailHtml}</span>`;
-      log.appendChild(row);
-      row.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    function showPassage(data) {
-      document.getElementById("p_title").textContent = data.topic || "Generated Passage";
-      document.getElementById("p_wc").textContent = data.passage.split(/\s+/).length + " words";
-
-      const badges = document.getElementById("p_badges");
-      badges.innerHTML = [
-        levelBadge(data.grammar_level, "Grammar"),
-        levelBadge(data.vocab_level, "Vocab"),
-        domainBadge(data.domain),
-        data.slug ? `<a href="/reader/${data.slug}"
-          class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors ml-1">
-          Open in Reader →</a>` : "",
-      ].join("");
-
-      const textEl = document.getElementById("p_text");
-      textEl.innerHTML = "";
-      data.passage.split(/\n+/).filter(p => p.trim()).forEach(para => {
-        const m = para.match(/^([A-H])\.\s*/);
-        const p = document.createElement("p");
-        if (m) {
-          p.innerHTML = `<span class="font-bold text-blue-600 mr-1">${m[1]}.</span>${para.slice(m[0].length)}`;
-        } else {
-          p.textContent = para;
-        }
-        textEl.appendChild(p);
-      });
-
-      document.getElementById("passage_wrap").classList.remove("hidden");
-    }
-
-    function resetBtn(btn) {
-      btn.disabled = false;
-      btn.textContent = "Generate Passage";
-    }
-  </script>
+  <script src="/static/panel-generate.js"></script>
+  <script src="/static/panel-library.js"></script>
+  <script src="/static/panel-stats.js"></script>
+  <script src="/static/panel-config.js"></script>
+  <script src="/static/panel-reader.js"></script>
+  <script>Router.start();</script>
 </body>
 </html>

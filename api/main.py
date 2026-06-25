@@ -114,29 +114,36 @@ app.include_router(config.router, prefix="/api")
 FRONTEND = Path(__file__).parent.parent / "frontend"
 
 
+# Single-page app: every page route serves the same shell (index.html). The
+# client-side router reads the URL once and shows the matching panel, then uses
+# hash routing (#/generate, #/library, #/stats, #/config, #/reader/<slug>).
+def _shell() -> FileResponse:
+    return FileResponse(FRONTEND / "index.html")
+
+
 @app.get("/")
 async def home():
-    return FileResponse(FRONTEND / "index.html")
+    return _shell()
 
 
 @app.get("/passages")
 async def passages_page():
-    return FileResponse(FRONTEND / "passages.html")
+    return _shell()
 
 
 @app.get("/stats")
 async def stats_page():
-    return FileResponse(FRONTEND / "stats.html")
+    return _shell()
 
 
 @app.get("/config")
 async def config_page():
-    return FileResponse(FRONTEND / "config.html")
+    return _shell()
 
 
 @app.get("/reader/{slug}")
 async def reader_page(slug: str):
-    return FileResponse(FRONTEND / "reader.html")
+    return _shell()
 
 
 app.mount("/static", StaticFiles(directory=str(FRONTEND)), name="static")

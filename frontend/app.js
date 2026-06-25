@@ -1,3 +1,4 @@
+// ── Shared helpers (used by panels) ─────────────────────────────────────────
 const LEVEL_LABELS = { lv1: "B1+", lv2: "B2−", lv3: "B2", lv4: "B2+", lv5: "C1" };
 
 const CEFR_COLORS = {
@@ -26,17 +27,69 @@ function domainBadge(domain) {
   return badge(domain, "bg-orange-100 text-orange-700");
 }
 
-// Mark active nav link
-(function () {
-  const path = window.location.pathname.replace(/\/$/, "") || "/";
-  document.querySelectorAll("nav a").forEach((a) => {
-    const href = a.getAttribute("href").replace(/\/$/, "") || "/";
-    if (href === path) {
-      a.classList.add("text-blue-600", "font-semibold");
-      a.classList.remove("text-gray-500");
-    }
+// ── SPA router ───────────────────────────────────────────────────────────────
+// One never-reloaded document with <section id="pane-*"> panels. Switching just
+// shows/hides, so each panel's state (in-flight SSE, scroll, form values, JS vars)
+// survives. Routing is hash-based: #/generate #/library #/stats #/config
+// #/reader/<slug>. Panels register a module with optional init(param)/show(param);
+// init runs once (lazy), show runs on later visits.
+const VALID_ROUTES = ["generate", "library", "stats", "config", "reader"];
+const _panels = {};
+const _inited = {};
+
+const Router = {
+  register(name, mod) { _panels[name] = mod; },
+  go(path) {
+    const target = "#" + (path.startsWith("/") ? path : "/" + path);
+    if (location.hash === target) _route(); else location.hash = target;
+  },
+  start() {
+    window.addEventListener("hashchange", _route);
+    _route();
+  },
+  current: "generate",
+};
+window.Router = Router;
+
+function _parseHash() {
+  let h = (location.hash || "").replace(/^#/, "");
+  if (!h) {
+    // First load / deep link: derive the route from the server path.
+    const p = location.pathname.replace(/\/+$/, "");
+    if (p === "/passages") h = "/library";
+    else if (p === "/stats") h = "/stats";
+    else if (p === "/config") h = "/config";
+    else if (p.startsWith("/reader/")) h = "/reader/" + p.slice("/reader/".length);
+    else h = "/generate";
+  }
+  const parts = h.replace(/^\//, "").split("/");
+  return { name: parts[0] || "generate", param: decodeURIComponent(parts.slice(1).join("/")) };
+}
+
+function _route() {
+  let { name, param } = _parseHash();
+  if (!VALID_ROUTES.includes(name)) name = "generate";
+  Router.current = name;
+
+  VALID_ROUTES.forEach((n) => {
+    const pane = document.getElementById("pane-" + n);
+    if (pane) pane.classList.toggle("hidden", n !== name);
   });
-})();
+
+  document.querySelectorAll("[data-route]").forEach((a) => {
+    const on = a.getAttribute("data-route") === name;
+    a.classList.toggle("text-blue-600", on);
+    a.classList.toggle("font-semibold", on);
+    a.classList.toggle("text-gray-500", !on);
+  });
+
+  const mod = _panels[name];
+  if (mod) {
+    if (!_inited[name]) { _inited[name] = true; if (mod.init) mod.init(param); }
+    else if (mod.show) mod.show(param);
+  }
+  renderReaderTab();
+}
 
 // ── Persistent (closable) Reader tab ────────────────────────────────────────
 function renderReaderTab() {
@@ -44,12 +97,12 @@ function renderReaderTab() {
   if (!slot) return;
   const open = JSON.parse(localStorage.getItem("open_reader") || "null");
   if (!open) { slot.innerHTML = ""; return; }
-  const active = location.pathname === `/reader/${open.slug}`;
+  const active = Router.current === "reader" && location.hash.startsWith("#/reader/" + open.slug);
   slot.innerHTML = `
     <span class="mx-1 text-gray-200">|</span>
     <span class="inline-flex items-center gap-1.5 text-sm rounded-md px-2 py-0.5
       ${active ? "bg-blue-50 text-blue-700" : "text-gray-500 hover:text-gray-800"}">
-      <a href="/reader/${open.slug}" class="truncate max-w-[12rem]">📖 ${open.topic}</a>
+      <a href="#/reader/${open.slug}" class="truncate max-w-[12rem]">📖 ${open.topic}</a>
       <button onclick="closeReaderTab(event)" class="text-gray-400 hover:text-red-500">✕</button>
     </span>`;
 }
@@ -57,13 +110,11 @@ function renderReaderTab() {
 function closeReaderTab(e) {
   if (e) { e.preventDefault(); e.stopPropagation(); }
   localStorage.removeItem("open_reader");
-  if (location.pathname.startsWith("/reader/")) location.href = "/passages";
+  if (Router.current === "reader") Router.go("/library");
   else renderReaderTab();
 }
 
-document.addEventListener("DOMContentLoaded", renderReaderTab);
-
-// ── Config nav link + Sign in to Drive button ──────────────────────────────────
+// ── Sign in to Drive button (in the shell nav) ──────────────────────────────────
 async function refreshDriveButton() {
   const btn = document.getElementById("drive_btn");
   if (!btn || btn.dataset.busy === "1") return;
@@ -79,6 +130,7 @@ async function refreshDriveButton() {
     btn.title = "Sign in to back up & sync your data (and API key)";
   }
 }
+window.refreshDriveButton = refreshDriveButton;
 
 async function onDriveClick() {
   const btn = document.getElementById("drive_btn");
@@ -86,7 +138,7 @@ async function onDriveClick() {
   // Already signed in → just go to Config (compare/sync there).
   try {
     if ((await fetch("/api/drive/state").then((r) => r.json())).connected) {
-      location.href = "/config"; return;
+      Router.go("/config"); return;
     }
   } catch (_) {}
   btn.dataset.busy = "1";
@@ -99,43 +151,18 @@ async function onDriveClick() {
   const t = setInterval(async () => {
     let connected = false;
     try { connected = (await fetch("/api/drive/state").then((r) => r.json())).connected; } catch (_) {}
-    if (connected) { clearInterval(t); location.href = "/config"; }
+    if (connected) { clearInterval(t); btn.dataset.busy = "0"; btn.disabled = false; refreshDriveButton(); Router.go("/config"); }
     else if (++n > 90) { clearInterval(t); btn.dataset.busy = "0"; btn.disabled = false; refreshDriveButton(); }
   }, 2000);
 }
+window.onDriveClick = onDriveClick;
 
-function setupNav() {
-  const nav = document.querySelector("nav");
-  if (!nav) return;
-  // Config link (after the built-in links, before injected widgets)
-  if (!document.getElementById("config_link")) {
-    const a = document.createElement("a");
-    a.id = "config_link";
-    a.href = "/config";
-    a.className = "text-sm text-gray-500 hover:text-gray-800";
-    a.textContent = "Config";
-    const anchor = document.getElementById("reader_tab_slot") || null;
-    nav.insertBefore(a, anchor);
-  }
-  // Sign in to Drive button (pushed right)
-  if (!document.getElementById("drive_btn")) {
-    const btn = document.createElement("button");
-    btn.id = "drive_btn";
-    btn.onclick = onDriveClick;
-    btn.className = "ml-auto text-sm px-2.5 py-1 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50";
-    btn.textContent = "☁ Sign in to Drive";
-    nav.appendChild(btn);
-    refreshDriveButton();
-  }
-}
-document.addEventListener("DOMContentLoaded", setupNav);
-
-// ── Guard for AI actions: send the user to Config when no key is set ────────────
+// ── Guard for AI actions: send the user to the Config panel when no key is set ──
 async function requireKey() {
   try {
     if ((await fetch("/api/status").then((r) => r.json())).key_ok) return true;
   } catch (_) {}
-  location.href = "/config";
+  Router.go("/config");
   return false;
 }
 
@@ -173,8 +200,6 @@ function statsCard(title, s) {
 }
 
 // ── Desktop app glue: heartbeat (close-to-quit) + status surfaced from backend ──
-// The console window is hidden, so backend progress is shown here. The server
-// exits when these heartbeats stop (i.e. the browser/tab is closed).
 (function () {
   function beat() {
     fetch("/api/heartbeat", { method: "POST", keepalive: true }).catch(() => {});
@@ -196,10 +221,10 @@ function statsCard(title, s) {
       banner = document.createElement("div");
       banner.id = "app_key_banner";
       // Small pill at the bottom-right (out of the way of the nav/buttons) that
-      // links to Config. The status pill lives bottom-left, so they don't overlap.
+      // routes to Config. The status pill lives bottom-left, so they don't overlap.
       banner.className = "fixed bottom-3 right-3 z-50 hidden items-center gap-2 px-3 py-1.5 " +
                          "rounded-lg shadow-lg bg-red-600 text-white text-xs cursor-pointer";
-      banner.onclick = () => { location.href = "/config"; };
+      banner.onclick = () => { Router.go("/config"); };
       document.body.appendChild(banner);
     }
     return { pill, banner };
@@ -209,8 +234,8 @@ function statsCard(title, s) {
     try {
       const s = await fetch("/api/status").then((r) => r.json());
       const { pill, banner } = els();
-      // Hide on the Config page itself (you're already where you'd fix it).
-      const onConfig = location.pathname.replace(/\/$/, "") === "/config";
+      // Hide on the Config panel itself (you're already where you'd fix it).
+      const onConfig = Router.current === "config";
       if (s.key_ok === false && !onConfig) {
         banner.innerHTML = `<span>⚠</span><span>No API key — set one up →</span>`;
         banner.title = s.key_help || "OpenAI API key not set.";
@@ -232,6 +257,6 @@ function statsCard(title, s) {
       }
     } catch (_) {}
   }
-  document.addEventListener("DOMContentLoaded", () => { els(); pollStatus(); });
+  document.addEventListener("DOMContentLoaded", () => { els(); pollStatus(); refreshDriveButton(); });
   setInterval(pollStatus, 3000);
 })();
