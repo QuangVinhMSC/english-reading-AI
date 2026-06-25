@@ -17,6 +17,16 @@ from api.routes import chat, config, evaluate, explain, generate, grammar, passa
 
 app = FastAPI(title="IELTS Passage Generator")
 
+
+@app.middleware("http")
+async def _no_cache(request: Request, call_next):
+    # Local single-user app: never let the browser serve a stale frontend after an
+    # update (otherwise a cached app.js/HTML keeps running old code). Cheap here.
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
 API_KEY_HELP = (
     "OpenAI API key is missing or still the placeholder. "
     "Open _internal\\.env, set OPENAI_API_KEY to your real key "

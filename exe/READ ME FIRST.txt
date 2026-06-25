@@ -20,11 +20,14 @@ QUICK START (3 steps)
    - Save it as plain UTF-8 *without a BOM*:
         Notepad -> File -> Save As -> Encoding: "ANSI" or "UTF-8"
         (do NOT choose "UTF-8 with BOM")
-   - The key is read once at startup, so SAVE then RESTART the app.
+   - After saving, RESTART the app.
 
-   If the key is missing or still the placeholder, the app runs
-   but shows a red banner at the top and explanations/questions
-   will say "OpenAI API key not set". Just set the key and restart.
+   EASIER: you can instead set the key inside the app - open the
+   "Config" tab (top nav), paste your key and click Confirm. This
+   applies immediately, no restart needed.
+
+   If no key is set, the app still runs; AI actions send you to the
+   Config tab, and a small red notice appears at the bottom-right.
 
 3) RUN
    Double-click  IELTS-Reading.exe
@@ -38,21 +41,24 @@ OPTIONAL: GOOGLE DRIVE SYNC
 
 To back up and sync your data (passages, vocabulary, scores,
 and your API key) to your own Google Drive:
-   - In the app, click  "Connect Drive"  (top-right) - one time
+   - In the app, click  "Sign in to Drive"  (top-right) - one time
    - Sign in to Google and approve access in the browser.
-Sync progress shows at the bottom-left of the app. After that
-it syncs automatically. Keep this private - it stores your API
-key and data on your Drive.
+   - Then open the "Config" tab to manage your backup.
+Sync progress shows at the bottom-left of the app. Once set up,
+your data is backed up automatically after each change. Keep this
+private - it stores your API key and data on your Drive.
 
-TIP: If you sync your .env (with your key) to Drive on one
-computer, then on another computer just install the app and
-click "Connect Drive" - your key and data download automatically
-(no need to re-enter the key).
+ON A SECOND COMPUTER: install the app, click "Sign in to Drive",
+then open Config. It compares this computer's data with your Drive
+backup and lets you choose which to keep. You can also load your
+API key from the Drive backup, and sign out / switch account, all
+in the Config tab.
 
 ------------------------------------------------------------
 TROUBLESHOOTING
 
-- Red banner about the API key -> set your key (step 2), restart.
+- Red notice (bottom-right) about the API key -> set your key
+  (step 2, or the Config tab - no restart needed).
 - Logs are written to  _internal\app.log
 - Your progress (new passages, scores, boosted words) is stored
   in  _internal\  - back up that folder to keep it.

@@ -37,14 +37,17 @@ that folder to keep your progress.
 The app can mirror your data to your own Google Drive so it survives reinstalls
 and moves between machines.
 
-**To enable:** click **☁ Connect Drive** (top-right in the app). Your browser opens
-to Google; sign in and approve. Sync progress is shown in the app (bottom-left).
-This writes the credentials to `_internal/drive_config.conf`.
+**To enable:** click **☁ Sign in to Drive** (top-right in the app). Your browser
+opens to Google; sign in and approve. Sync progress is shown in the app
+(bottom-left). This writes the credentials to `_internal/drive_config.conf`.
 
-After that, each start pulls your data from Drive in the background (or, the first
-time, uploads your local data to seed it). Boosting/decaying words, generating a
-passage, or submitting answers triggers a background upload — the UI never waits.
-Because a pulled `.env` updates the key live, you don't even need to restart.
+The app starts on **local data only** — Drive interaction is explicit, in the
+**Config** tab. There you seed an empty Drive (first time), or, on another computer,
+**compare** this machine's data with the Drive backup and choose which to keep;
+you can also load your API key from the backup, and sign out / switch account.
+Once set up, boosting/decaying words, generating a passage, or submitting answers
+triggers a background upload — the UI never waits. A key loaded from Drive applies
+live, no restart.
 
 Synced items: `words.db`, `grammar.db`, `newwords.db`, `.env`, and the `passages/`
 folder, under `appdrive:IELTS-Reading-data/`. Because `.env` (your OpenAI key) is
