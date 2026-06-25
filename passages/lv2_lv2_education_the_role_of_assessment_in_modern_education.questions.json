@@ -1,0 +1,49 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "main_idea",
+      "question": "What is the primary focus of the passage?",
+      "options": [
+        "A. The importance of life skills in education.",
+        "B. The role of assessments in educational settings.",
+        "C. Techniques for improving student attentiveness.",
+        "D. The benefits of open discussion among classmates."
+      ],
+      "answer": "B",
+      "explanation": "The passage emphasizes how assessments are used to measure student achievement and aid in learning.",
+      "quote": "assessment serves as a fundamental tool to gauge student achievement and comprehension."
+    },
+    {
+      "id": 2,
+      "type": "detail_comprehension",
+      "question": "According to the passage, what is one benefit of students discussing their ideas openly?",
+      "options": [
+        "A. It helps them achieve higher scores.",
+        "B. It enhances their understanding.",
+        "C. It improves their attentiveness.",
+        "D. It allows for better exam preparation."
+      ],
+      "answer": "B",
+      "explanation": "The passage mentions that open discussion among classmates can improve understanding.",
+      "quote": "Had classmates discussed their ideas more openly, they might have enhanced their understanding."
+    },
+    {
+      "id": 3,
+      "type": "vocabulary_in_context",
+      "question": "In the passage, what does the word 'pinpoint' most nearly mean?",
+      "options": [
+        "A. Identify",
+        "B. Ignore",
+        "C. Create",
+        "D. Discuss"
+      ],
+      "answer": "A",
+      "target_word": "pinpoint",
+      "explanation": "The passage uses 'pinpoint' to describe how assessments help teachers identify areas needing improvement.",
+      "quote": "assessments allow teachers to pinpoint areas needing improvement."
+    }
+  ],
+  "slug": "lv2_lv2_education_the_role_of_assessment_in_modern_education",
+  "generated_at": "2026-06-20T10:19:07.870874+00:00"
+}

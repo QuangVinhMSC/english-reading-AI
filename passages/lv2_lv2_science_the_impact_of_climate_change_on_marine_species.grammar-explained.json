@@ -1,0 +1,38 @@
+{
+  "grammar_points": [
+    {
+      "id": 74,
+      "name": "Comparative and Comparative",
+      "level": "B1",
+      "category": "Comparatives",
+      "explanation": "The structure 'comparative and comparative' is used to show that something is increasing or decreasing in intensity or degree.",
+      "form": "Comparative adjective + and + comparative adjective",
+      "when_to_use": "Use this structure in informal and formal contexts to emphasize a continuous change.",
+      "common_mistakes": "Learners often forget to repeat the comparative adjective or use 'more' instead of the comparative form.",
+      "example": "Rising sea levels and more frequent storms can devastate nesting beaches, complicating turtle reproduction."
+    },
+    {
+      "id": 260,
+      "name": "Modal/Auxiliary: Had Better",
+      "level": "B2",
+      "category": "Modals",
+      "explanation": "'Had better' is a modal verb used to give strong advice or recommendations.",
+      "form": "Subject + had better + base form of verb",
+      "when_to_use": "Use 'had better' in both spoken and written English when giving advice or warnings, often with a sense of urgency.",
+      "common_mistakes": "Learners sometimes use 'had better' with 'to' or forget to use the base form of the verb.",
+      "example": "Researchers suggest we had better not overlook these developments, as they might signal broader shifts in marine environments."
+    },
+    {
+      "id": 360,
+      "name": "Adverbial Clause: So That",
+      "level": "B1",
+      "category": "Clauses",
+      "explanation": "An adverbial clause with 'so that' is used to express purpose or result.",
+      "form": "Main clause + so that + subject + verb",
+      "when_to_use": "Use 'so that' in both formal and informal contexts to explain the purpose or intended result of an action.",
+      "common_mistakes": "Learners may confuse 'so that' with 'so' or omit the subject in the clause.",
+      "example": "This movement disrupts existing ecosystems and causes increased competition for resources, so that some species find survival challenging in unfamiliar environments."
+    }
+  ],
+  "slug": "lv2_lv2_science_the_impact_of_climate_change_on_marine_species"
+}

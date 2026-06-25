@@ -1,3 +1,4 @@
+import json
 import re
 import sqlite3
 from pathlib import Path
@@ -5,12 +6,39 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+import drive_sync
 from generate_passage import lemmatize
 
 router = APIRouter()
 
 PASSAGES_DIR = Path(__file__).parent.parent.parent / "passages"
 BASE = Path(__file__).parent.parent.parent
+
+
+# ── Per-passage state (answers / score / boosted words) ─────────────────────────
+
+def state_path(slug: str) -> Path:
+    return PASSAGES_DIR / f"{slug}.state.json"
+
+
+def read_state(slug: str) -> dict:
+    path = state_path(slug)
+    if not path.exists():
+        return {"answers": {}, "results": None, "boosted_words": []}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return {"answers": {}, "results": None, "boosted_words": []}
+    data.setdefault("answers", {})
+    data.setdefault("results", None)
+    data.setdefault("boosted_words", [])
+    return data
+
+
+def write_state(slug: str, state: dict) -> None:
+    state_path(slug).write_text(
+        json.dumps(state, ensure_ascii=False), encoding="utf-8"
+    )
 
 
 def parse_slug(stem: str) -> dict:
@@ -73,6 +101,39 @@ class ApplyDecayRequest(BaseModel):
 
 class BoostRequest(BaseModel):
     word: str
+    slug: str = ""  # when set, record the word in that passage's boosted list
+
+
+class StateRequest(BaseModel):
+    answers: dict = {}
+    results: dict | None = None
+
+
+def _record_boosted_word(slug: str, word: str) -> None:
+    """Append a boosted word (deduped) to a passage's state file."""
+    if not slug or not (PASSAGES_DIR / f"{slug}.txt").exists():
+        return
+    state = read_state(slug)
+    if word not in state["boosted_words"]:
+        state["boosted_words"].append(word)
+        write_state(slug, state)
+
+
+@router.get("/passages/{slug}/state")
+async def get_state(slug: str):
+    return read_state(slug)
+
+
+@router.put("/passages/{slug}/state")
+async def put_state(slug: str, req: StateRequest):
+    if not (PASSAGES_DIR / f"{slug}.txt").exists():
+        raise HTTPException(status_code=404, detail="Passage not found")
+    state = read_state(slug)
+    state["answers"] = req.answers
+    state["results"] = req.results
+    write_state(slug, state)
+    drive_sync.trigger_sync()
+    return {"saved": True}
 
 
 @router.post("/words/boost")
@@ -93,6 +154,8 @@ async def boost_word(req: BoostRequest):
                 new_weight = min(old_weight * 1.25, 1.25)
                 conn.execute("UPDATE words SET weight = ? WHERE id = ?", (new_weight, wid))
                 conn.commit()
+                _record_boosted_word(req.slug, matched)
+                drive_sync.trigger_sync()
                 return {
                     "found": True,
                     "input": req.word,
@@ -129,6 +192,7 @@ async def apply_decay(slug: str, req: ApplyDecayRequest):
         for conn in db_conns.values():
             conn.close()
 
+    drive_sync.trigger_sync()
     return {"updated": len(req.heavy) + len(req.boost)}
 
 

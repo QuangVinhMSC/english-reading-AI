@@ -2,13 +2,12 @@ import json
 import sqlite3
 from pathlib import Path
 
-from dotenv import load_dotenv
 from fastapi import APIRouter
-from openai import OpenAI
 from pydantic import BaseModel
 
-load_dotenv(Path(__file__).parent.parent.parent / ".env")
-client = OpenAI()
+import model_config
+from openai_client import client
+
 router = APIRouter()
 BASE = Path(__file__).parent.parent.parent
 
@@ -19,7 +18,7 @@ class EvaluateRequest(BaseModel):
 
 
 @router.post("/evaluate-translation")
-async def evaluate_translation(req: EvaluateRequest):
+def evaluate_translation(req: EvaluateRequest):
     prompt = f"""You are an IELTS reading comprehension evaluator for Vietnamese learners.
 
 Compare the original English passage with the user's Vietnamese translation and evaluate semantic comprehension.
@@ -46,7 +45,7 @@ Return ONLY valid JSON:
 For misunderstood_words: list only English vocabulary items (single words or short fixed phrases) from the passage that appear misunderstood or omitted. Exclude grammar concepts and function words."""
 
     response = client.chat.completions.create(
-        model="gpt-4o",
+        model=model_config.get("evaluate"),
         messages=[
             {"role": "system", "content": "You are an expert IELTS comprehension evaluator. Return only valid JSON."},
             {"role": "user", "content": prompt},

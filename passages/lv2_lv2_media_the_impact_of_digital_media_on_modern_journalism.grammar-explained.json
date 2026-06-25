@@ -1,0 +1,49 @@
+{
+  "grammar_points": [
+    {
+      "id": 75,
+      "name": "The comparative, the comparative",
+      "level": "B2",
+      "category": "Comparative structures",
+      "explanation": "This structure is used to show that two things change together; as one thing increases or decreases, so does the other.",
+      "form": "The + comparative adjective/adverb + subject + verb, the + comparative adjective/adverb + subject + verb",
+      "when_to_use": "Commonly used in both spoken and written English to express proportional relationships.",
+      "common_mistakes": "Learners often forget to use the definite article 'the' before the comparative form.",
+      "example": "The more people engage in citizen journalism, the more essential it becomes to verify the accuracy of their reports."
+    },
+    {
+      "id": 188,
+      "name": "Passive: AUX+Perfect",
+      "level": "B2",
+      "category": "Passive voice",
+      "explanation": "This structure is used to emphasize the action or the object of the action rather than the subject, often in formal contexts.",
+      "form": "Subject + has/have + been + past participle",
+      "when_to_use": "Used in formal writing or when the doer of the action is unknown or irrelevant.",
+      "common_mistakes": "Learners sometimes omit 'been' or use the wrong form of the past participle.",
+      "example": "Digital platforms have emerged as crucial mediums for news delivery."
+    },
+    {
+      "id": 239,
+      "name": "Modal/Auxiliary: be able to",
+      "level": "A2",
+      "category": "Modals and auxiliaries",
+      "explanation": "This structure is used to express ability or possibility, similar to 'can' but more formal.",
+      "form": "Subject + be + able to + base verb",
+      "when_to_use": "Used in both spoken and written English to express ability, often when referring to specific situations or future abilities.",
+      "common_mistakes": "Learners often confuse 'be able to' with 'can', especially in past and future tenses.",
+      "example": "Journalists can utilize video clips and multimedia to enrich their stories, making them more engaging for audiences."
+    },
+    {
+      "id": 401,
+      "name": "Sentence pattern: Subject + V",
+      "level": "B1",
+      "category": "Sentence structure",
+      "explanation": "This is the basic sentence structure in English, consisting of a subject followed by a verb.",
+      "form": "Subject + verb",
+      "when_to_use": "Used in all types of English writing and speaking to form simple sentences.",
+      "common_mistakes": "Learners sometimes omit the subject or use incorrect verb forms.",
+      "example": "Traditional media, such as newspapers and television, are no longer the sole sources of news."
+    }
+  ],
+  "slug": "lv2_lv2_media_the_impact_of_digital_media_on_modern_journalism"
+}

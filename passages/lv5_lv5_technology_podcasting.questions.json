@@ -1,0 +1,126 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "main_idea",
+      "question": "What is the main idea of the passage?",
+      "options": [
+        "A. Podcasting has replaced traditional radio.",
+        "B. Podcasting is a diverse and evolving digital medium.",
+        "C. Podcasting faces insurmountable challenges.",
+        "D. Podcasting is primarily for educational purposes."
+      ],
+      "answer": "B",
+      "explanation": "The passage discusses various aspects of podcasting, highlighting its diversity, accessibility, and potential for innovation.",
+      "quote": "Podcasting represents a dynamic and rapidly evolving segment of digital media."
+    },
+    {
+      "id": 2,
+      "type": "detail_comprehension",
+      "question": "What has contributed significantly to the popularity of podcasts?",
+      "options": [
+        "A. The decline of traditional radio.",
+        "B. The rise of smartphones and the internet.",
+        "C. Government funding for digital media.",
+        "D. Exclusive content from major tech companies."
+      ],
+      "answer": "B",
+      "explanation": "The passage mentions that smartphones and the internet have made accessing podcasts easy and flexible.",
+      "quote": "The proliferation of smartphones and the ubiquity of the internet have significantly contributed to the popularity of podcasts."
+    },
+    {
+      "id": 3,
+      "type": "inference",
+      "question": "What can be inferred about the future of podcasting?",
+      "options": [
+        "A. It will become less popular as new technologies emerge.",
+        "B. It will continue to evolve and possibly redefine audio content.",
+        "C. It will face a decline due to financial challenges.",
+        "D. It will remain unchanged in its current form."
+      ],
+      "answer": "B",
+      "explanation": "The passage suggests that podcasting holds promise for innovation and redefining audio content.",
+      "quote": "The future of podcasting holds promise, with the potential to redefine how we engage with audio content in the digital age."
+    },
+    {
+      "id": 4,
+      "type": "vocabulary_in_context",
+      "question": "What does the word 'ubiquity' in paragraph B mean?",
+      "options": [
+        "A. Rarity",
+        "B. Omnipresence",
+        "C. Exclusivity",
+        "D. Obsolescence"
+      ],
+      "answer": "B",
+      "explanation": "The context suggests that the internet is widespread and easily accessible, hence 'ubiquity' means omnipresence.",
+      "quote": "The proliferation of smartphones and the ubiquity of the internet have significantly contributed to the popularity of podcasts."
+    },
+    {
+      "id": 5,
+      "type": "reference",
+      "question": "To what does 'this flexibility' in paragraph B refer?",
+      "options": [
+        "A. The variety of podcast content",
+        "B. The ability to download or stream episodes",
+        "C. The low barrier to entry for creators",
+        "D. The absence of traditional broadcasting schedules"
+      ],
+      "answer": "B",
+      "explanation": "The flexibility refers to the ease with which listeners can access podcast episodes.",
+      "quote": "With a few taps, listeners can download or stream their favorite episodes, making it possible to engage with content while commuting, exercising, or relaxing at home."
+    },
+    {
+      "id": 6,
+      "type": "cause_and_effect",
+      "question": "What effect has the low barrier to entry had on podcasting?",
+      "options": [
+        "A. It has limited the diversity of content.",
+        "B. It has democratized audio content production.",
+        "C. It has increased the cost of production.",
+        "D. It has made podcasting exclusive to professionals."
+      ],
+      "answer": "B",
+      "explanation": "The low barrier to entry allows individuals from diverse backgrounds to create content, democratizing production.",
+      "quote": "The low barrier to entry for creators has democratized the production of audio content."
+    },
+    {
+      "id": 7,
+      "type": "author_purpose",
+      "question": "What is the author's purpose in writing this passage?",
+      "options": [
+        "A. To criticize the commercialization of podcasting.",
+        "B. To provide an overview of the podcasting industry.",
+        "C. To argue for more regulation in podcasting.",
+        "D. To promote specific podcast shows."
+      ],
+      "answer": "B",
+      "explanation": "The author aims to provide a comprehensive overview of podcasting, discussing its evolution, benefits, and challenges.",
+      "quote": "Podcasting represents a dynamic and rapidly evolving segment of digital media."
+    },
+    {
+      "id": 8,
+      "type": "true_false_not_given",
+      "question": "Podcasting has completely replaced traditional radio.",
+      "options": [
+        "True",
+        "False",
+        "Not Given"
+      ],
+      "answer": "False",
+      "explanation": "The passage does not state that podcasting has replaced traditional radio, only that it offers a unique space in the media landscape.",
+      "quote": "Unlike traditional radio, which often requires significant financial investment and infrastructure, a podcast can be produced with minimal equipment and software."
+    },
+    {
+      "id": 9,
+      "type": "sentence_completion",
+      "question": "The potential for innovation in podcasting is largely due to its ______.",
+      "options": null,
+      "answer": "intimate nature of audio",
+      "explanation": "The passage explains that the intimate nature of audio allows for unique connections and innovative storytelling.",
+      "quote": "The intimate nature of audio allows for a unique connection between the creator and listener."
+    }
+  ],
+  "slug": "lv5_lv5_technology_podcasting",
+  "generated_at": "2026-06-20T05:23:34.326592+00:00"
+}

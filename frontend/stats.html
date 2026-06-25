@@ -22,10 +22,6 @@
   <div class="max-w-6xl mx-auto px-6 py-8">
     <div class="flex items-center justify-between mb-6">
       <h1 class="text-xl font-semibold text-gray-800">Database Stats</h1>
-      <button id="reset_btn" onclick="resetWeights()"
-        class="px-4 py-2 text-sm font-medium bg-white border border-gray-200 text-gray-600 rounded-lg hover:border-red-300 hover:text-red-600 transition-colors disabled:opacity-40">
-        Reset All Weights
-      </button>
     </div>
 
     <div id="toast" class="hidden fixed top-5 right-5 bg-green-600 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg z-50"></div>
@@ -216,23 +212,6 @@
 
       const tfoot = document.getElementById("newwords_total");
       tfoot.innerHTML = `<td class="pt-2 text-gray-500">Total</td><td class="pt-2 text-right text-gray-500">${data.newwords.total}</td>`;
-    }
-
-    async function resetWeights() {
-      const btn = document.getElementById("reset_btn");
-      btn.disabled = true;
-      btn.textContent = "Resetting…";
-
-      const result = await fetch("/api/refresh-weights", { method: "POST" }).then(r => r.json());
-      const parts = Object.entries(result.reset).map(([db, n]) => `${db}: ${n} rows`).join(" · ");
-      showToast("Weights reset — " + parts);
-
-      document.querySelectorAll("tbody").forEach(tb => tb.innerHTML = "");
-      document.getElementById("newwords_total").innerHTML = "";
-      await load();
-
-      btn.disabled = false;
-      btn.textContent = "Reset All Weights";
     }
 
     function showToast(msg) {

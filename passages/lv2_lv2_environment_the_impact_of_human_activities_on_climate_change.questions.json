@@ -1,0 +1,121 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "main_idea",
+      "question": "What is the main idea of the passage?",
+      "options": [
+        "A. The effects of climate change on wildlife.",
+        "B. The role of human activities in climate change and how to address it.",
+        "C. The benefits of renewable energy sources.",
+        "D. The importance of biodiversity in combating climate change."
+      ],
+      "answer": "B",
+      "explanation": "The passage discusses how human activities impact climate change and suggests ways to mitigate it.",
+      "quote": "Human activities significantly impact climate change, a pressing concern in today's world."
+    },
+    {
+      "id": 2,
+      "type": "detail_comprehension",
+      "question": "What is a primary factor in climate change according to the passage?",
+      "options": null,
+      "answer": "burning of fossil fuels",
+      "explanation": "The passage states that the burning of fossil fuels is a primary factor in climate change.",
+      "quote": "A primary factor in climate change is the burning of fossil fuels, such as coal and oil."
+    },
+    {
+      "id": 3,
+      "type": "inference",
+      "question": "What can be inferred about the impact of climate change on geographic regions?",
+      "options": [
+        "A. All regions will experience the same effects.",
+        "B. Some regions will benefit from climate change.",
+        "C. Different regions will face unique challenges.",
+        "D. Climate change will only affect coastal areas."
+      ],
+      "answer": "C",
+      "explanation": "The passage mentions that geographic variations highlight the importance of understanding climate impacts.",
+      "quote": "Such geographic variations highlight the importance of understanding climate impacts."
+    },
+    {
+      "id": 4,
+      "type": "vocabulary_in_context",
+      "question": "What does the term 'resilience' mean in the context of the passage?",
+      "options": [
+        "A. Resistance to change",
+        "B. Ability to recover quickly",
+        "C. Strength in adversity",
+        "D. Flexibility in planning"
+      ],
+      "answer": "B",
+      "explanation": "In the passage, resilience refers to preparing for future challenges and coping with climate change consequences.",
+      "quote": "building resilience within communities is essential. This involves preparing for future challenges"
+    },
+    {
+      "id": 5,
+      "type": "reference",
+      "question": "What does 'This effect' refer to in the passage?",
+      "options": [
+        "A. Burning of fossil fuels",
+        "B. Greenhouse effect",
+        "C. Increase in global temperatures",
+        "D. Alterations in weather patterns"
+      ],
+      "answer": "B",
+      "explanation": "The phrase 'This effect' refers to the greenhouse effect mentioned earlier in the sentence.",
+      "quote": "This effect traps heat from the sun, resulting in an increase in global temperatures."
+    },
+    {
+      "id": 6,
+      "type": "cause_and_effect",
+      "question": "What is the effect of rising sea levels mentioned in the passage?",
+      "options": [
+        "A. Increased rainfall",
+        "B. Frequent droughts",
+        "C. Jeopardizing coastal communities",
+        "D. Enhancing biodiversity"
+      ],
+      "answer": "C",
+      "explanation": "Rising sea levels pose a threat by jeopardizing coastal communities.",
+      "quote": "Rising sea levels pose another threat, jeopardizing coastal communities"
+    },
+    {
+      "id": 7,
+      "type": "author_purpose",
+      "question": "What is the author's purpose in writing this passage?",
+      "options": [
+        "A. To describe the history of climate change",
+        "B. To argue against the use of fossil fuels",
+        "C. To inform about human impact on climate change and suggest solutions",
+        "D. To promote the benefits of biodiversity"
+      ],
+      "answer": "C",
+      "explanation": "The author aims to inform about the impact of human activities on climate change and propose solutions.",
+      "quote": "To mitigate climate change, reducing our carbon footprint is crucial."
+    },
+    {
+      "id": 8,
+      "type": "true_false_not_given",
+      "question": "The passage states that future technological advancements are necessary to combat climate change.",
+      "options": [
+        "True",
+        "False",
+        "Not Given"
+      ],
+      "answer": "False",
+      "explanation": "The passage mentions that current technologies offer viable solutions, implying future advancements are not solely necessary.",
+      "quote": "We do not have to depend solely on future advancements; current technologies offer viable solutions."
+    },
+    {
+      "id": 9,
+      "type": "sentence_completion",
+      "question": "To combat climate change, the passage suggests that individuals and governments should shift towards __________.",
+      "options": null,
+      "answer": "renewable energy sources",
+      "explanation": "The passage suggests shifting towards renewable energy sources to reduce emissions.",
+      "quote": "This involves shifting towards renewable energy sources, like solar and wind power"
+    }
+  ],
+  "slug": "lv2_lv2_environment_the_impact_of_human_activities_on_climate_change",
+  "generated_at": "2026-06-20T08:51:12.521088+00:00"
+}

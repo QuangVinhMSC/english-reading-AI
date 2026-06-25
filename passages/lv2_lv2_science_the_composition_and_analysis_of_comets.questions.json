@@ -1,0 +1,43 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "main_idea",
+      "question": "What is the main focus of the passage?",
+      "options": [
+        "A. The chemical composition of comets.",
+        "B. The role of comets in Earth's development.",
+        "C. The challenges in studying comets.",
+        "D. The significance of comets in understanding the solar system."
+      ],
+      "answer": "D",
+      "explanation": "The passage discusses how comets offer insights into the early solar system and their potential role in Earth's development.",
+      "quote": "Recent studies suggest that these materials can offer valuable insights into the early solar system."
+    },
+    {
+      "id": 2,
+      "type": "detail_comprehension",
+      "question": "What do researchers use to explore the elements within comets?",
+      "options": null,
+      "answer": "telescopes",
+      "explanation": "The passage states that researchers have utilized telescopes to explore the elements within comets.",
+      "quote": "Researchers have utilized telescopes to explore the elements within comets."
+    },
+    {
+      "id": 3,
+      "type": "inference",
+      "question": "What can be inferred about the challenges of studying comets?",
+      "options": [
+        "A. Comets are too small to study.",
+        "B. Comets' distant paths make geological studies difficult.",
+        "C. Comets emit light that is hard to analyze.",
+        "D. Comets are composed of unknown materials."
+      ],
+      "answer": "B",
+      "explanation": "The passage mentions the difficulty of performing geological studies on comets due to their distant pathways.",
+      "quote": "It is less straightforward for researchers to perform geological studies on comets due to their distant pathways."
+    }
+  ],
+  "slug": "lv2_lv2_science_the_composition_and_analysis_of_comets",
+  "generated_at": "2026-06-16T07:37:40.415648+00:00"
+}

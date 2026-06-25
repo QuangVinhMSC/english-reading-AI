@@ -2,12 +2,11 @@ import json
 import sqlite3
 from pathlib import Path
 
-from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException
-from openai import OpenAI
 
-load_dotenv(Path(__file__).parent.parent.parent / ".env")
-client = OpenAI()
+import model_config
+from openai_client import client
+
 router = APIRouter()
 
 PASSAGES_DIR = Path(__file__).parent.parent.parent / "passages"
@@ -15,7 +14,7 @@ BASE = Path(__file__).parent.parent.parent
 
 
 @router.get("/passages/{slug}/grammar")
-async def get_grammar(slug: str):
+def get_grammar(slug: str):
     if not (PASSAGES_DIR / f"{slug}.txt").exists():
         raise HTTPException(status_code=404, detail="Passage not found")
 
@@ -97,7 +96,7 @@ Return ONLY valid JSON:
 {passage}"""
 
     response = client.chat.completions.create(
-        model="gpt-4o",
+        model=model_config.get("grammar"),
         messages=[
             {"role": "system", "content": "You are an expert English grammar explainer. Return only valid JSON."},
             {"role": "user", "content": prompt},

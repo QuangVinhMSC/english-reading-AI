@@ -1,0 +1,49 @@
+{
+  "grammar_points": [
+    {
+      "id": 1,
+      "name": "Present Simple Tense",
+      "level": "B1",
+      "category": "Tenses",
+      "explanation": "The present simple tense is used to describe general truths, habitual actions, and facts. It is formed using the base form of the verb for most subjects, with an 's' added for third-person singular subjects.",
+      "form": "Subject + base form of the verb (add 's' for third-person singular)",
+      "when_to_use": "Use it in both spoken and written contexts to express routines, general facts, and universal truths.",
+      "common_mistakes": "Learners often forget to add 's' for third-person singular subjects or use the present simple instead of the present continuous for ongoing actions.",
+      "example": "The foods we eat play a crucial role in our health, affecting both energy levels and overall well-being."
+    },
+    {
+      "id": 2,
+      "name": "Gerund as Subject",
+      "level": "B2",
+      "category": "Verb Forms",
+      "explanation": "A gerund is the -ing form of a verb that functions as a noun. It can be used as the subject of a sentence to express an action or state.",
+      "form": "Gerund (-ing form of the verb) + verb",
+      "when_to_use": "Use gerunds as subjects in both formal and informal writing to emphasize the action itself.",
+      "common_mistakes": "Learners may confuse gerunds with present participles or use the infinitive form instead.",
+      "example": "Including salmon in the diet is beneficial because it provides omega-3 fatty acids, essential for heart health."
+    },
+    {
+      "id": 3,
+      "name": "Infinitive of Purpose",
+      "level": "B1",
+      "category": "Verb Patterns",
+      "explanation": "The infinitive of purpose is used to express the reason or purpose of an action. It is formed by using 'to' followed by the base form of the verb.",
+      "form": "to + base form of the verb",
+      "when_to_use": "Use it in both spoken and written contexts to explain why something is done.",
+      "common_mistakes": "Learners may omit 'to' or use a gerund instead of the infinitive.",
+      "example": "It is vital for individuals to understand that maintaining a balanced diet is essential to prevent diseases."
+    },
+    {
+      "id": 4,
+      "name": "Passive Voice",
+      "level": "B2",
+      "category": "Voice",
+      "explanation": "The passive voice is used to emphasize the action or the object of the action rather than the subject. It is formed with the verb 'to be' + past participle of the main verb.",
+      "form": "Subject + 'to be' + past participle",
+      "when_to_use": "Use it in formal writing or when the doer of the action is unknown or irrelevant.",
+      "common_mistakes": "Learners might use the active voice instead or forget to use the correct form of 'to be'.",
+      "example": "Pineapple not only delights the senses with its sweet and tangy flavor but also aids digestion due to its enzyme content."
+    }
+  ],
+  "slug": "lv2_lv2_health_nutritional_impact_of_foods_on_human_health"
+}

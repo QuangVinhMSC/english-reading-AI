@@ -8,7 +8,9 @@ from typing import Callable, Optional
 
 from dotenv import load_dotenv
 from nltk.stem import WordNetLemmatizer
-from openai import OpenAI
+
+import model_config
+from openai_client import client
 
 _lemmatizer = WordNetLemmatizer()
 
@@ -24,12 +26,11 @@ def lemmatize(word: str) -> str:
 GRAMMAR_LEVEL    = "lv5"        # lv1 | lv2 | lv3 | lv4 | lv5
 VOCABULARY_LEVEL = "lv5"        # lv1 | lv2 | lv3 | lv4 | lv5
 WORD_COUNT       = 500          # target word count
-GENERATION_MODEL = "gpt-5.5"    # model used for the core passage-generation steps
+# The passage-generation model is set in the Config tab (model_config "passage" role).
 # ──────────────────────────────────────────────────────────────────────────────
 
 BASE = Path(__file__).parent
 load_dotenv(BASE / ".env")
-client = OpenAI()
 
 DOMAIN_MAP = {
     "Science": 1, "Technology": 2, "Health": 3, "Psychology": 4,
@@ -159,7 +160,7 @@ Return ONLY valid JSON:
 {{"topic": "<specific topic>", "word_ids": [<id>, ...]}}"""
 
     response = client.chat.completions.create(
-        model=GENERATION_MODEL,
+        model=model_config.get("passage"),
         messages=[
             {"role": "system", "content": "You are an expert IELTS content creator. Return only valid JSON."},
             {"role": "user", "content": prompt},
@@ -230,7 +231,7 @@ Return ONLY valid JSON:
 
 def generate_with_grammar(prompt: str) -> tuple[str, list[int]]:
     response = client.chat.completions.create(
-        model=GENERATION_MODEL,
+        model=model_config.get("passage"),
         messages=[
             {"role": "system", "content": "You are an expert IELTS reading passage writer. Return only valid JSON."},
             {"role": "user", "content": prompt},
@@ -273,7 +274,7 @@ Evaluate on:
 
 End with a clear list of improvements the rewriter should make."""
     response = client.chat.completions.create(
-        model=GENERATION_MODEL,
+        model=model_config.get("passage"),
         messages=[
             {"role": "system", "content": "You are an expert IELTS passage evaluator."},
             {"role": "user", "content": eval_prompt},
@@ -298,7 +299,7 @@ Rewrite the passage below by applying all the improvements listed in the evaluat
 
 Output only the rewritten passage."""
     response = client.chat.completions.create(
-        model=GENERATION_MODEL,
+        model=model_config.get("passage"),
         messages=[
             {"role": "system", "content": "You are an expert IELTS reading passage writer."},
             {"role": "user", "content": regen_prompt},

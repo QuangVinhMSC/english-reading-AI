@@ -1,0 +1,27 @@
+{
+  "grammar_points": [
+    {
+      "id": 62,
+      "name": "Comparison of Equality: not as/so ... as",
+      "level": "B1",
+      "category": "Comparison",
+      "explanation": "This structure is used to compare two things that are not equal in some way. It emphasizes that one thing does not have as much of a quality as another.",
+      "form": "not as/so + adjective/adverb + as",
+      "when_to_use": "Use this structure in informal and formal contexts to highlight differences in quality or degree between two subjects.",
+      "common_mistakes": "Learners often omit 'as' at the end or confuse 'not as' with 'less'.",
+      "example": "This involves shifting towards renewable energy sources, like solar and wind power, which are not as harmful to the environment as fossil fuels."
+    },
+    {
+      "id": 231,
+      "name": "Imperative (Be) Negative",
+      "level": "B2",
+      "category": "Imperative",
+      "explanation": "The negative imperative form is used to instruct someone not to do something. It is a direct way to give commands or advice.",
+      "form": "Do not + be + adjective/noun",
+      "when_to_use": "Use in both spoken and written English to give strong advice or commands, often in instructional or advisory contexts.",
+      "common_mistakes": "Learners sometimes forget to use 'do not' or use 'don't' incorrectly with 'be'.",
+      "example": "We do not have to depend solely on future advancements; current technologies offer viable solutions."
+    }
+  ],
+  "slug": "lv2_lv2_environment_the_impact_of_human_activities_on_climate_change"
+}

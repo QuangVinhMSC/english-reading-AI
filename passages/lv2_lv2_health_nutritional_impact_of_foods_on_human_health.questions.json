@@ -1,0 +1,42 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "main_idea",
+      "question": "What is the main idea of the passage?",
+      "options": [
+        "A. The importance of including fruits in the diet.",
+        "B. The role of different foods in maintaining health.",
+        "C. The benefits of avoiding sugary foods.",
+        "D. The significance of understanding food safety."
+      ],
+      "answer": "B",
+      "explanation": "The passage discusses various foods and their impact on health, emphasizing the importance of a balanced diet.",
+      "quote": "The foods we eat play a crucial role in our health, affecting both energy levels and overall well-being."
+    },
+    {
+      "id": 2,
+      "type": "detail_comprehension",
+      "question": "Why is salmon considered beneficial according to the passage?",
+      "options": null,
+      "answer": "provides omega-3 fatty acids",
+      "explanation": "The passage states that salmon is beneficial because it provides omega-3 fatty acids, which are essential for heart health.",
+      "quote": "Including salmon in the diet is beneficial because it provides omega-3 fatty acids, essential for heart health."
+    },
+    {
+      "id": 3,
+      "type": "true_false_not_given",
+      "question": "The passage suggests that eating cookies can improve energy levels.",
+      "options": [
+        "True",
+        "False",
+        "Not Given"
+      ],
+      "answer": "False",
+      "explanation": "The passage mentions that consuming too many cookies can be detrimental due to their high sugar and fat content, not that they improve energy levels.",
+      "quote": "However, consuming too many cookies can be detrimental due to their high sugar and fat content."
+    }
+  ],
+  "slug": "lv2_lv2_health_nutritional_impact_of_foods_on_human_health",
+  "generated_at": "2026-06-16T05:26:18.787771+00:00"
+}

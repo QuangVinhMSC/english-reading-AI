@@ -1,0 +1,98 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "main_idea",
+      "question": "What is the main idea of the passage?",
+      "options": [
+        "A. The military strategies of ancient empires.",
+        "B. The cultural impacts of colonial empires.",
+        "C. The complexities and legacies of ancient colonial empires.",
+        "D. The economic systems of ancient societies."
+      ],
+      "answer": "C",
+      "explanation": "The passage discusses the development, impact, and ongoing debates about the legacies of ancient colonial empires.",
+      "quote": "The annals of antiquity are marked by the emergence and expansion of colonial empires..."
+    },
+    {
+      "id": 2,
+      "type": "detail_comprehension",
+      "question": "What duality does the passage highlight about colonial expansion?",
+      "options": [
+        "A. Military conquest and cultural exchange.",
+        "B. Economic prosperity and cultural erosion.",
+        "C. Strategic alliances and administrative efficiency.",
+        "D. Dissemination of ideas and subjugation of nations."
+      ],
+      "answer": "D",
+      "explanation": "The passage mentions the paradox of colonial expansion facilitating ideas while eroding cultures.",
+      "quote": "it facilitated the dissemination of ideas and innovations, yet simultaneously led to the erosion of indigenous cultures..."
+    },
+    {
+      "id": 3,
+      "type": "inference",
+      "question": "What can be inferred about the future of historical research on colonial empires?",
+      "options": [
+        "A. It will likely remain unchanged.",
+        "B. It will provide more simplified insights.",
+        "C. It will offer more nuanced interpretations.",
+        "D. It will focus solely on economic impacts."
+      ],
+      "answer": "C",
+      "explanation": "The passage suggests that future research will offer more nuanced insights due to advancements.",
+      "quote": "the future will see more nuanced insights challenging existing interpretations..."
+    },
+    {
+      "id": 4,
+      "type": "vocabulary_in_context",
+      "question": "What does the word 'pragmatism' most likely mean in the context of the passage?",
+      "options": [
+        "A. Idealism",
+        "B. Practicality",
+        "C. Ambition",
+        "D. Strategy"
+      ],
+      "answer": "B",
+      "explanation": "In the context, 'pragmatism' refers to the practical approach of rulers in consolidating power.",
+      "quote": "a captivating interplay between ambition and pragmatism..."
+    },
+    {
+      "id": 5,
+      "type": "author_purpose",
+      "question": "What is the author's primary purpose in writing this passage?",
+      "options": [
+        "A. To argue against colonial strategies.",
+        "B. To explore the complexities of ancient empires.",
+        "C. To describe the architecture of ancient tombs.",
+        "D. To highlight the economic benefits of empires."
+      ],
+      "answer": "B",
+      "explanation": "The author aims to explore the complexities and legacies of ancient colonial empires.",
+      "quote": "Analyzing the chronology of these empires reveals a captivating interplay..."
+    },
+    {
+      "id": 6,
+      "type": "true_false_not_given",
+      "question": "The passage states that the Roman Empire solely focused on military conquest.",
+      "options": [
+        "True",
+        "False",
+        "Not Given"
+      ],
+      "answer": "False",
+      "explanation": "The passage mentions the Roman Empire's spread of law and culture, not just military conquest.",
+      "quote": "the Roman Empire, with its vast network of roads and cities, spread Roman law and culture..."
+    },
+    {
+      "id": 7,
+      "type": "summary_completion",
+      "question": "The passage suggests that the legacies of ancient empires continue to influence ______.",
+      "options": null,
+      "answer": "contemporary socio-political dynamics",
+      "explanation": "The passage concludes by stating the ongoing influence of ancient empires on modern dynamics.",
+      "quote": "how the legacies of these ancient empires continue to influence contemporary socio-political dynamics..."
+    }
+  ],
+  "slug": "lv5_lv5_history_the_development_of_colonial_empires_in_antiquity",
+  "generated_at": "2026-06-20T04:38:36.660561+00:00"
+}

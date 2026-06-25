@@ -1,0 +1,27 @@
+{
+  "grammar_points": [
+    {
+      "id": 140,
+      "name": "Future Perfect Progressive Negative",
+      "level": "B2",
+      "category": "Tense/Aspect",
+      "explanation": "The Future Perfect Progressive Negative is used to indicate that an action will not have been happening for a specific duration by a certain point in the future.",
+      "form": "will not have been + present participle",
+      "when_to_use": "Use it in formal or written contexts to emphasize the duration of an action that will not be ongoing up to a future point.",
+      "common_mistakes": "Learners often confuse it with the Future Perfect Simple or omit 'been'.",
+      "example": "While robots are not poised to replace scientists, they are crucial partners in the research process."
+    },
+    {
+      "id": 460,
+      "name": "Inversion: Third Conditional",
+      "level": "B2",
+      "category": "Inversion",
+      "explanation": "Inversion in the third conditional is used for emphasis or formality, where the auxiliary 'had' is placed before the subject.",
+      "form": "Had + subject + past participle, main clause with 'would have' + past participle",
+      "when_to_use": "Use it in formal writing or speech to discuss hypothetical past situations that did not happen.",
+      "common_mistakes": "Learners may forget to invert the subject and auxiliary or use incorrect verb forms.",
+      "example": "Had researchers not embraced robotics, many of the advancements in scientific research achieved today might have remained beyond reach."
+    }
+  ],
+  "slug": "lv2_lv2_science_the_impact_of_robotics_on_scientific_research"
+}

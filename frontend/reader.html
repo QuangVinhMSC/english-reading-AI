@@ -33,6 +33,7 @@
       <div class="p-5 pb-2 border-b border-gray-100 shrink-0">
         <h2 id="p_title" class="font-semibold text-gray-800 text-base leading-snug"></h2>
         <div id="p_badges" class="flex flex-wrap gap-1.5 mt-2"></div>
+        <div id="boosted_words" class="hidden mt-3"></div>
       </div>
       <div id="p_text" class="p-5 text-gray-700 text-sm leading-8 space-y-4 select-text cursor-text"></div>
     </div>
@@ -101,22 +102,37 @@
       </div><!-- /scrollable -->
     </div>
 
-    <!-- RIGHT: Explanation -->
-    <div class="panel flex-1 bg-gray-50 overflow-y-auto">
-      <!-- Idle -->
-      <div id="exp_idle" class="flex flex-col items-center justify-center h-full text-gray-300 p-8">
-        <svg class="w-10 h-10 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-            d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-        </svg>
-        <p class="text-sm text-center">Bôi đen từ hoặc câu trong bài đọc để xem giải thích</p>
+    <!-- RIGHT: Explanation sessions -->
+    <div class="panel flex-1 bg-gray-50">
+      <!-- Tab strip -->
+      <div id="exp_tabs" class="hidden shrink-0 flex items-stretch overflow-x-auto border-b border-gray-200 bg-white"></div>
+
+      <!-- Body (scrolls) -->
+      <div class="flex-1 overflow-y-auto min-h-0">
+        <!-- Idle -->
+        <div id="exp_idle" class="flex flex-col items-center justify-center h-full text-gray-300 p-8">
+          <svg class="w-10 h-10 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+              d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          <p class="text-sm text-center">Bôi đen từ hoặc câu trong bài đọc để xem giải thích</p>
+        </div>
+        <!-- Loading -->
+        <div id="exp_loading" class="hidden flex items-center justify-center p-10">
+          <div class="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+        </div>
+        <!-- Content: structured card + follow-up thread -->
+        <div id="exp_content" class="hidden p-5 fade-in"></div>
       </div>
-      <!-- Loading -->
-      <div id="exp_loading" class="hidden flex items-center justify-center p-10">
-        <div class="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-      </div>
-      <!-- Content -->
-      <div id="exp_content" class="hidden p-5 fade-in"></div>
+
+      <!-- Follow-up input -->
+      <form id="exp_followup" class="hidden shrink-0 p-2 border-t border-gray-100 flex gap-2 bg-white"
+            onsubmit="sendFollowup(event)">
+        <input id="exp_followup_input" autocomplete="off"
+          class="flex-1 border border-gray-200 rounded-lg px-3 py-1.5 text-sm
+                 focus:outline-none focus:border-blue-400" placeholder="Hỏi thêm về mục này…" />
+        <button class="px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">→</button>
+      </form>
     </div>
 
   </div><!-- /panels -->
@@ -148,49 +164,31 @@
       </svg>
       Listen
     </button>
-    <button id="chat_btn" onclick="triggerChat()"
-      class="flex items-center gap-1.5 px-3 py-1.5 text-white text-xs font-medium hover:bg-gray-700 rounded-md transition-colors">
-      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-          d="M8 10h.01M12 10h.01M16 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0zM3 12c0 1.6.4 3.1 1.1 4.4L3 21l4.6-1.1A9 9 0 0021 12"/>
-      </svg>
-      Chat
-    </button>
   </div>
 
   <!-- Boost toast -->
   <div id="boost_toast" class="hidden fixed bottom-6 left-6 z-50 px-4 py-2 rounded-lg shadow-lg text-sm font-medium text-white transition-all"></div>
 
-  <!-- Chat widget -->
-  <div id="chat_widget" class="hidden fixed bottom-6 right-6 z-50 w-80 max-h-[60vh] flex flex-col
-       bg-white rounded-xl shadow-2xl border border-gray-200">
-    <div class="flex items-center justify-between px-3 py-2 border-b border-gray-100">
-      <span class="text-sm font-semibold text-gray-700">💬 Tutor Chat</span>
-      <button onclick="toggleChat(false)" class="text-gray-400 hover:text-gray-600 text-lg leading-none">—</button>
-    </div>
-    <div id="chat_log" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm"></div>
-    <form id="chat_form" class="p-2 border-t border-gray-100 flex gap-2" onsubmit="sendChat(event)">
-      <input id="chat_input" class="flex-1 border border-gray-200 rounded-lg px-2 py-1 text-sm
-        focus:outline-none focus:border-blue-400" placeholder="Hỏi gì đó…" />
-      <button class="px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">→</button>
-    </form>
-  </div>
-  <!-- Floating launcher (when widget hidden) -->
-  <button id="chat_fab" onclick="toggleChat(true)"
-    class="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-blue-600 text-white shadow-lg
-    hover:bg-blue-700 flex items-center justify-center text-xl">💬</button>
-
   <script src="/static/app.js"></script>
   <script>
     const slug      = window.location.pathname.split("/").pop();
-    const QA_ANS_KEY = `qa_answers_${slug}`;
-    const QA_RES_KEY = `qa_results_${slug}`;
+
+    // Per-passage state lives server-side (synced to Drive) instead of localStorage,
+    // so answers / score / boosted words survive restarts.
+    let passageState = { answers: {}, results: null, boosted_words: [] };
+    let _stateTimer  = null;
 
     let passageText  = "";
     let currentSel   = "";
+    let currentContext = "";   // sentence containing the current selection
     let questions    = [];
     let userAnswers  = {};
     let grammarPoints = [];
+
+    // Explanation sessions (update 7)
+    let sessions   = [];       // [{ id, key, type, title, data, selRaw, sentence, history }]
+    let activeId   = null;
+    let sessionSeq = 0;
 
     // ── Load passage ──────────────────────────────────────────────────────────
 
@@ -227,21 +225,51 @@
 
     // ── Load / generate questions ─────────────────────────────────────────────
 
-    async function loadQuestions() {
-      const cachedResults = localStorage.getItem(QA_RES_KEY);
+    // Load per-passage state (answers / score / boosted words) from the server.
+    async function loadState() {
+      try {
+        passageState = await fetch(`/api/passages/${slug}/state`).then(r => r.json());
+      } catch {
+        passageState = { answers: {}, results: null, boosted_words: [] };
+      }
+      passageState.answers       = passageState.answers || {};
+      passageState.boosted_words = passageState.boosted_words || [];
+      userAnswers = { ...passageState.answers };
+      renderBoostedWords();
+    }
 
+    function saveState() {
+      passageState.answers = userAnswers;
+      fetch(`/api/passages/${slug}/state`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answers: userAnswers, results: passageState.results }),
+      }).catch(() => {});
+    }
+
+    function saveStateDebounced() {
+      clearTimeout(_stateTimer);
+      _stateTimer = setTimeout(saveState, 600);
+    }
+
+    async function loadQuestions() {
       try {
         const data = await fetch(`/api/passages/${slug}/questions`, { method: "POST" }).then(r => r.json());
+        if (data.error) {
+          const msg = data.need_key
+            ? `No API key set. <a href="/config" class="underline font-medium">Open Config →</a> to add one.`
+            : escHtml(data.error);
+          document.getElementById("qa_loading").innerHTML =
+            `<p class="text-xs text-amber-600 p-4 leading-relaxed">${msg}</p>`;
+          return;
+        }
         questions = data.questions || [];
 
-        if (cachedResults) {
-          renderResults(JSON.parse(cachedResults));
+        if (passageState.results) {
+          renderResults(passageState.results);
           fetchGrammar();
           return;
         }
-
-        const savedAnswers = localStorage.getItem(QA_ANS_KEY);
-        if (savedAnswers) userAnswers = JSON.parse(savedAnswers);
 
         renderQuestions();
       } catch (err) {
@@ -299,7 +327,7 @@
 
     function recordAnswer(qid, val) {
       userAnswers[qid] = val.trim();
-      localStorage.setItem(QA_ANS_KEY, JSON.stringify(userAnswers));
+      saveStateDebounced();
       updateProgress();
     }
 
@@ -313,6 +341,7 @@
     // ── Submit & grade ────────────────────────────────────────────────────────
 
     async function submitAnswers() {
+      if (!(await requireKey())) return;
       const btn = document.getElementById("submit_btn");
       btn.disabled    = true;
       btn.textContent = "Grading…";
@@ -324,7 +353,8 @@
           body: JSON.stringify({ answers: userAnswers }),
         }).then(r => r.json());
 
-        localStorage.setItem(QA_RES_KEY, JSON.stringify(result));
+        // The server persists answers + results to the synced state file; mirror locally.
+        passageState.results = result;
         renderResults(result);
         fetchGrammar();
       } catch (err) {
@@ -382,9 +412,9 @@
     }
 
     function resetQuiz() {
-      localStorage.removeItem(QA_RES_KEY);
-      localStorage.removeItem(QA_ANS_KEY);
+      passageState.results = null;
       userAnswers   = {};
+      saveState();   // clear answers + results in the synced state file
       grammarPoints = [];
       document.getElementById("grammar_list").innerHTML = "";
 
@@ -444,16 +474,17 @@
       }
 
       // Allow selections anywhere in the reader (passage, questions, grammar,
-      // explanation panel) — excluding form fields, the chat widget and the popup. (Req 1)
+      // explanation panel) — excluding form fields, the follow-up input and the popup. (Req 1)
       const scope = document.getElementById("reader_scope");
       const node  = sel.anchorNode;
       const el    = node.nodeType === 1 ? node : node.parentElement;
       if (!scope.contains(node) ||
-          (el && el.closest("input, textarea, #chat_widget, #sel_popup"))) {
+          (el && el.closest("input, textarea, #exp_followup, #sel_popup"))) {
         hidePopup(); return;
       }
 
       currentSel = sel.toString().trim();
+      currentContext = sentenceAround(sel.getRangeAt(0));
 
       const isSingleWord = currentSel.split(/\s+/).length === 1;
       const boostBtn = document.getElementById("boost_btn");
@@ -481,41 +512,254 @@
 
     function hidePopup() { popup.classList.add("hidden"); }
 
+    // Extract the sentence containing a selection by expanding from the range's
+    // start/end to the nearest sentence boundaries (. ! ?). Works across text
+    // nodes by reading the selection's block-level container.
+    function sentenceAround(range) {
+      const startEl = (range.startContainer.nodeType === 1 ? range.startContainer
+                       : range.startContainer.parentElement);
+      const block = startEl && startEl.closest("p, li, h1, h2, h3, h4, td, div");
+      const fullText = (block ? block.textContent : (range.startContainer.textContent || ""));
+      if (!fullText) return "";
+
+      // Locate the selected text within the block to anchor the search.
+      const sel = range.toString().trim();
+      let at = sel ? fullText.indexOf(sel) : -1;
+      let startIdx = at >= 0 ? at : 0;
+      let endIdx   = at >= 0 ? at + sel.length : fullText.length;
+
+      let s = startIdx;
+      while (s > 0 && !/[.!?]/.test(fullText[s - 1])) s--;
+      let e = endIdx;
+      while (e < fullText.length && !/[.!?]/.test(fullText[e])) e++;
+      if (e < fullText.length) e++;   // include the terminal punctuation
+
+      return fullText.slice(s, e).trim();
+    }
+
     // ── Explain ───────────────────────────────────────────────────────────────
 
     async function triggerExplain() {
       hidePopup();
       if (!currentSel) return;
+      if (!(await requireKey())) return;
 
+      const isWord = currentSel.split(/\s+/).length === 1;
+      const type   = isWord ? "word" : "sentence";
+      const key    = type + "|" + currentSel.toLowerCase().trim().replace(/\s+/g, " ");
+
+      // Session reuse — reopen the existing tab without another API call. (Req 4)
+      const existing = sessions.find(s => s.key === key);
+      if (existing) { activateSession(existing.id); return; }
+
+      const selRaw   = currentSel;
+      const sentence = currentContext;
       showExpState("loading");
 
       try {
         const data = await fetch("/api/explain", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: currentSel, passage: passageText }),
+          body: JSON.stringify({ text: selRaw, passage: passageText, sentence }),
         }).then(r => r.json());
 
-        renderExplanation(data);
+        const sess = createSession({ type, key, data, selRaw, sentence });
+        activateSession(sess.id);
       } catch (err) {
         showExpState("error", "Failed to fetch explanation.");
       }
     }
 
-    function renderExplanation(data) {
-      const el = document.getElementById("exp_content");
+    // ── Session lifecycle ──────────────────────────────────────────────────────
 
+    function createSession({ type, key, data, selRaw, sentence }) {
+      const title = type === "word"
+        ? (data.headword || selRaw)
+        : (selRaw.length > 30 ? selRaw.slice(0, 30) + "…" : selRaw);
+      const sess = { id: ++sessionSeq, key, type, title, data, selRaw, sentence, history: [] };
+      sessions.push(sess);
+      return sess;
+    }
+
+    function activateSession(id) {
+      activeId = id;
+      renderTabs();
+      renderSession();
+      document.getElementById("exp_idle").classList.add("hidden");
+      document.getElementById("exp_loading").classList.add("hidden");
+      document.getElementById("exp_content").classList.remove("hidden");
+      const input = document.getElementById("exp_followup_input");
+      document.getElementById("exp_followup").classList.remove("hidden");
+      input.value = "";
+      input.focus();
+    }
+
+    function closeSession(id, ev) {
+      if (ev) ev.stopPropagation();
+      const idx = sessions.findIndex(s => s.id === id);
+      if (idx === -1) return;
+      sessions.splice(idx, 1);
+
+      if (activeId === id) {
+        const next = sessions[idx] || sessions[idx - 1];
+        if (next) {
+          activateSession(next.id);
+        } else {
+          activeId = null;
+          renderTabs();
+          showExpState("idle");
+        }
+      } else {
+        renderTabs();
+      }
+    }
+
+    function renderTabs() {
+      const bar = document.getElementById("exp_tabs");
+      if (!sessions.length) { bar.classList.add("hidden"); bar.innerHTML = ""; return; }
+      bar.classList.remove("hidden");
+      bar.innerHTML = sessions.map(s => {
+        const active = s.id === activeId;
+        const cls = active
+          ? "bg-gray-50 text-gray-800 font-medium border-b-2 border-b-blue-500"
+          : "text-gray-500 hover:bg-gray-50 border-b-2 border-b-transparent";
+        return `<div class="flex items-center gap-1.5 px-3 py-2 text-xs border-r border-gray-200
+                 cursor-pointer whitespace-nowrap max-w-[160px] ${cls}"
+                 onclick="activateSession(${s.id})" title="${escHtml(s.selRaw)}">
+            <span class="truncate">${escHtml(s.title)}</span>
+            <button onclick="closeSession(${s.id}, event)"
+              class="shrink-0 w-4 h-4 flex items-center justify-center rounded-full
+                     text-gray-400 hover:bg-gray-200 hover:text-gray-700 leading-none">×</button>
+          </div>`;
+      }).join("");
+    }
+
+    function renderSession() {
+      const sess = sessions.find(s => s.id === activeId);
+      if (!sess) return;
+      const el = document.getElementById("exp_content");
+      el.innerHTML = cardHtml(sess.data, sess.selRaw) + threadHtml(sess.history);
+      const log = document.getElementById("exp_thread");
+      if (log) log.scrollTop = log.scrollHeight;
+    }
+
+    // ── Follow-up thread ───────────────────────────────────────────────────────
+
+    function threadHtml(history) {
+      if (!history.length) return "";
+      const bubbles = history.map(m => bubbleHtml(m.role, m.content)).join("");
+      return `<div id="exp_thread" class="mt-5 pt-4 border-t border-gray-200 space-y-2">${bubbles}</div>`;
+    }
+
+    function bubbleHtml(role, text) {
+      const cls = role === "user"
+        ? "ml-auto max-w-[85%] bg-blue-600 text-white rounded-lg px-2.5 py-1.5"
+        : "mr-auto max-w-[85%] bg-gray-100 text-gray-800 rounded-lg px-2.5 py-1.5 whitespace-pre-wrap";
+      return `<div class="${cls} text-sm">${escHtml(text)}</div>`;
+    }
+
+    async function sendFollowup(e) {
+      e.preventDefault();
+      const sess = sessions.find(s => s.id === activeId);
+      if (!sess) return;
+      const input = document.getElementById("exp_followup_input");
+      const text = input.value.trim();
+      if (!text) return;
+      if (!(await requireKey())) return;
+      input.value = "";
+
+      sess.history.push({ role: "user", content: text });
+      sess.history.push({ role: "assistant", content: "…" });
+      renderSession();
+
+      try {
+        const data = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: sess.history.slice(0, -1),   // drop the typing placeholder
+            passage: passageText,
+            selection: sess.selRaw,
+            explanation: JSON.stringify(sess.data),
+          }),
+        }).then(r => r.json());
+        sess.history[sess.history.length - 1] = { role: "assistant", content: data.reply };
+      } catch {
+        sess.history[sess.history.length - 1] = { role: "assistant", content: "⚠️ Lỗi kết nối." };
+      }
+      renderSession();
+    }
+
+    // Build the structured explanation card HTML for a session (word or sentence).
+    function cardHtml(data, sel) {
       if (data.type === "word") {
-        el.innerHTML = `
+        const hw = data.headword || data.word || sel;
+        const speakWord = data.headword || data.surface || data.word || sel;
+
+        // New rich schema (update 6) vs. legacy fallback.
+        const isRich = data.headword !== undefined || data.sentence_en !== undefined;
+
+        if (isRich) {
+          const syns = Array.isArray(data.synonyms) ? data.synonyms : [];
+          return `
           <div class="space-y-4 fade-in">
             <div class="flex items-start justify-between gap-3">
               <div>
-                <h3 class="text-lg font-bold text-gray-800">${data.word}</h3>
-                <span class="text-xs text-gray-400 font-mono">${data.ipa || ""}</span>
+                <h3 class="text-lg font-bold text-gray-800">${escHtml(hw)}</h3>
+                <span class="text-xs text-gray-400 font-mono">${escHtml(data.ipa || "")}</span>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-500 rounded">${data.pos || ""}</span>
-                <button onclick="speak('${esc(data.word)}')"
+                ${data.pos ? `<span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-500 rounded">${escHtml(data.pos)}</span>` : ""}
+                ${cefrChip(data.cefr)}
+                <button onclick="speak('${esc(speakWord)}')"
+                  class="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-200 transition-colors text-gray-500"
+                  title="Listen">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M15.536 8.464a5 5 0 010 7.072M12 6v12m-3.536-9.536a5 5 0 000 7.072"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            ${data.sentence_en ? `
+            <div class="bg-blue-50 rounded-lg p-3 space-y-2">
+              <p class="text-xs font-semibold text-blue-400 uppercase tracking-wide">Nghĩa trong ngữ cảnh</p>
+              <p class="text-sm text-gray-700 italic leading-relaxed">${highlightSubstring(data.sentence_en, data.target_en)}</p>
+              <p class="text-sm text-blue-900 font-medium leading-relaxed">${highlightSubstring(data.sentence_vi || "", data.target_vi)}</p>
+            </div>` : ""}
+
+            ${data.meaning_note ? `
+            <div class="bg-amber-50 border border-amber-100 rounded-lg p-3">
+              <p class="text-xs font-semibold text-amber-500 uppercase tracking-wide mb-1">Cách hình thành nghĩa</p>
+              <p class="text-sm text-amber-900 leading-relaxed">${escHtml(data.meaning_note)}</p>
+            </div>` : ""}
+
+            ${syns.length ? `
+            <div>
+              <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Từ đồng nghĩa & cách dùng</p>
+              <div class="space-y-2">
+                ${syns.map(s => `
+                  <div class="flex gap-2">
+                    <span class="text-sm font-medium text-gray-800 shrink-0">${escHtml(s.word || "")}</span>
+                    <span class="text-sm text-gray-500 leading-relaxed">${escHtml(s.note || "")}</span>
+                  </div>`).join("")}
+              </div>
+            </div>` : ""}
+          </div>`;
+        }
+
+        // Legacy shape fallback.
+        return `
+          <div class="space-y-4 fade-in">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-bold text-gray-800">${escHtml(hw)}</h3>
+                <span class="text-xs text-gray-400 font-mono">${escHtml(data.ipa || "")}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-500 rounded">${escHtml(data.pos || "")}</span>
+                <button onclick="speak('${esc(speakWord)}')"
                   class="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-200 transition-colors text-gray-500"
                   title="Listen">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -528,49 +772,45 @@
 
             <div class="bg-blue-50 rounded-lg p-3">
               <p class="text-xs font-semibold text-blue-400 uppercase tracking-wide mb-1">Nghĩa tiếng Việt</p>
-              <p class="text-sm text-blue-900 font-medium">${data.vietnamese || ""}</p>
+              <p class="text-sm text-blue-900 font-medium">${escHtml(data.vietnamese || "")}</p>
             </div>
 
             ${data.example ? `
             <div>
               <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Ví dụ trong bài</p>
-              <p class="text-sm text-gray-600 italic leading-relaxed">"${data.example}"</p>
+              <p class="text-sm text-gray-600 italic leading-relaxed">"${escHtml(data.example)}"</p>
             </div>` : ""}
 
             ${data.notes ? `
             <div>
               <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Ghi chú</p>
-              <p class="text-sm text-gray-600 leading-relaxed">${data.notes}</p>
+              <p class="text-sm text-gray-600 leading-relaxed">${escHtml(data.notes)}</p>
             </div>` : ""}
-          </div>`;
-      } else {
-        el.innerHTML = `
-          <div class="space-y-4 fade-in">
-            <div class="bg-gray-800 rounded-lg p-3">
-              <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">${data.type === "phrase" ? "Cụm từ" : "Câu"}</p>
-              <p class="text-sm text-white leading-relaxed">"${data.text || currentSel}"</p>
-            </div>
-
-            <div class="bg-blue-50 rounded-lg p-3">
-              <p class="text-xs font-semibold text-blue-400 uppercase tracking-wide mb-1">Dịch nghĩa</p>
-              <p class="text-sm text-blue-900 font-medium leading-relaxed">${data.vietnamese || ""}</p>
-            </div>
-
-            ${field("Nghĩa trong ngữ cảnh", data.contextual_meaning)}
-            ${field("Cấu trúc ngữ pháp", data.grammar_structure)}
-            ${field("Mẫu ngôn ngữ quan trọng", data.patterns)}
-            ${field("Phân tích thành phần", data.components)}
           </div>`;
       }
 
-      showExpState("content");
+      // Non-word: simplified two-section output — Translation + Grammar. (Req 2)
+      return `
+        <div class="space-y-4 fade-in">
+          <div class="bg-gray-800 rounded-lg p-3">
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">${data.type === "phrase" ? "Cụm từ" : "Câu"}</p>
+            <p class="text-sm text-white leading-relaxed">"${escHtml(data.text || sel)}"</p>
+          </div>
+
+          <div class="bg-blue-50 rounded-lg p-3">
+            <p class="text-xs font-semibold text-blue-400 uppercase tracking-wide mb-1">Dịch nghĩa</p>
+            <p class="text-sm text-blue-900 font-medium leading-relaxed">${escHtml(data.translation || data.vietnamese || "")}</p>
+          </div>
+
+          ${field("Giải thích ngữ pháp", data.grammar)}
+        </div>`;
     }
 
     function field(label, value) {
       if (!value) return "";
       return `<div>
         <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">${label}</p>
-        <p class="text-sm text-gray-700 leading-relaxed">${value}</p>
+        <p class="text-sm text-gray-700 leading-relaxed">${escHtml(value)}</p>
       </div>`;
     }
 
@@ -578,6 +818,8 @@
       document.getElementById("exp_idle").classList.add("hidden");
       document.getElementById("exp_loading").classList.add("hidden");
       document.getElementById("exp_content").classList.add("hidden");
+      // Hide the follow-up input for every non-content state; activateSession re-shows it.
+      document.getElementById("exp_followup").classList.add("hidden");
       if (state === "loading") {
         document.getElementById("exp_loading").classList.remove("hidden");
       } else if (state === "content") {
@@ -610,11 +852,39 @@
       document.getElementById("listen_btn").classList.add("hidden");
     }
 
-    function esc(s) { return s.replace(/'/g, "\\'"); }
+    function esc(s) { return String(s || "").replace(/'/g, "\\'"); }
     function escHtml(s) {
       return String(s || "")
         .replace(/&/g, "&amp;").replace(/</g, "&lt;")
         .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // Escape `full`, then wrap the first case-insensitive occurrence of `part`
+    // in a highlight span. Falls back to plain escaped text when part is empty
+    // or not found.
+    function highlightSubstring(full, part) {
+      const safeFull = escHtml(full);
+      if (!part) return safeFull;
+      const safePart = escHtml(part);
+      const idx = safeFull.toLowerCase().indexOf(safePart.toLowerCase());
+      if (idx === -1) return safeFull;
+      const match = safeFull.slice(idx, idx + safePart.length);
+      return safeFull.slice(0, idx)
+        + `<span class="bg-yellow-200 rounded px-0.5">${match}</span>`
+        + safeFull.slice(idx + safePart.length);
+    }
+
+    // Color-coded CEFR badge (A=green, B=amber, C=violet). Empty for unknown.
+    function cefrChip(cefr) {
+      if (!cefr) return "";
+      const band = String(cefr).trim().charAt(0).toUpperCase();
+      const colors = {
+        A: "bg-green-100 text-green-700",
+        B: "bg-amber-100 text-amber-700",
+        C: "bg-violet-100 text-violet-700",
+      };
+      const cls = colors[band] || "bg-gray-100 text-gray-500";
+      return `<span class="text-xs px-2 py-0.5 ${cls} rounded font-medium">${escHtml(cefr)}</span>`;
     }
 
     // ── Grammar fetch ─────────────────────────────────────────────────────────
@@ -637,7 +907,7 @@
       const data = await fetch("/api/words/boost", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ word }),
+        body: JSON.stringify({ word, slug }),
       }).then(r => r.json()).catch(() => null);
 
       if (!data) {
@@ -645,9 +915,27 @@
       }
       if (data.found) {
         showBoostToast(`↑ ${data.base_form} boosted`, "green");
+        if (data.matched && !passageState.boosted_words.includes(data.matched)) {
+          passageState.boosted_words.push(data.matched);
+          renderBoostedWords();
+        }
       } else {
         showBoostToast(`"${escHtml(word)}" not in vocab`, "gray");
       }
+    }
+
+    function renderBoostedWords() {
+      const el = document.getElementById("boosted_words");
+      const words = passageState.boosted_words || [];
+      if (!words.length) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+      el.classList.remove("hidden");
+      el.innerHTML =
+        `<p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Boosted words</p>
+         <div class="flex flex-wrap gap-1.5">` +
+        words.map(w =>
+          `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-700">↑ ${escHtml(w)}</span>`
+        ).join("") +
+        `</div>`;
     }
 
     function showBoostToast(msg, color = "green") {
@@ -713,57 +1001,6 @@
       });
     }
 
-    // ── Chat (Req 5) ───────────────────────────────────────────────────────────
-
-    let chatHistory = [];   // [{role, content}]
-
-    function triggerChat() {
-      hidePopup();
-      toggleChat(true);
-      const input = document.getElementById("chat_input");
-      input.value = currentSel ? `Giải thích: "${currentSel}"` : "";
-      input.focus();
-    }
-
-    function toggleChat(show) {
-      document.getElementById("chat_widget").classList.toggle("hidden", !show);
-      document.getElementById("chat_fab").classList.toggle("hidden", show);
-    }
-
-    async function sendChat(e) {
-      e.preventDefault();
-      const input = document.getElementById("chat_input");
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = "";
-      appendChat("user", text);
-      chatHistory.push({ role: "user", content: text });
-      const typing = appendChat("assistant", "…");
-      try {
-        const data = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: chatHistory, passage: passageText, selection: currentSel }),
-        }).then(r => r.json());
-        typing.textContent = data.reply;
-        chatHistory.push({ role: "assistant", content: data.reply });
-      } catch {
-        typing.textContent = "⚠️ Lỗi kết nối.";
-      }
-    }
-
-    function appendChat(role, text) {
-      const log = document.getElementById("chat_log");
-      const bubble = document.createElement("div");
-      bubble.className = role === "user"
-        ? "ml-auto max-w-[85%] bg-blue-600 text-white rounded-lg px-2.5 py-1.5"
-        : "mr-auto max-w-[85%] bg-gray-100 text-gray-800 rounded-lg px-2.5 py-1.5 whitespace-pre-wrap";
-      bubble.textContent = text;
-      log.appendChild(bubble);
-      log.scrollTop = log.scrollHeight;
-      return bubble;
-    }
-
     // ── Bold tested words (Req 4) ────────────────────────────────────────────────
 
     function highlightTestedWords() {
@@ -780,6 +1017,7 @@
     // ── Init ──────────────────────────────────────────────────────────────────
     (async () => {
       await loadPassage();
+      await loadState();
       await loadQuestions();
       highlightTestedWords();
     })();

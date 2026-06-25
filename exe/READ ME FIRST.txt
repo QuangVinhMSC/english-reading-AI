@@ -1,0 +1,59 @@
+============================================================
+  IELTS Reading - Read me first
+============================================================
+
+QUICK START (3 steps)
+
+1) EXTRACT TO A SHORT FOLDER
+   Unzip this to a short path such as  C:\Apps\IELTS-Reading
+   Avoid very deep folders - Windows has a 260-character path
+   limit and the app contains many nested files. A folder like
+   C:\Apps\  or your Desktop is fine.
+
+2) SET YOUR OPENAI API KEY
+   The app needs your own OpenAI key to generate passages,
+   questions and explanations.
+   - Get a key at: https://platform.openai.com/account/api-keys
+   - Open the file:  _internal\.env
+   - Replace the placeholder so the line reads:
+        OPENAI_API_KEY=sk-...your real key...
+   - Save it as plain UTF-8 *without a BOM*:
+        Notepad -> File -> Save As -> Encoding: "ANSI" or "UTF-8"
+        (do NOT choose "UTF-8 with BOM")
+   - The key is read once at startup, so SAVE then RESTART the app.
+
+   If the key is missing or still the placeholder, the app runs
+   but shows a red banner at the top and explanations/questions
+   will say "OpenAI API key not set". Just set the key and restart.
+
+3) RUN
+   Double-click  IELTS-Reading.exe
+   Your browser opens to the app automatically. There is no
+   console window.
+   TO QUIT: simply close the browser tab/window - the app shuts
+   itself down a few seconds later.
+
+------------------------------------------------------------
+OPTIONAL: GOOGLE DRIVE SYNC
+
+To back up and sync your data (passages, vocabulary, scores,
+and your API key) to your own Google Drive:
+   - In the app, click  "Connect Drive"  (top-right) - one time
+   - Sign in to Google and approve access in the browser.
+Sync progress shows at the bottom-left of the app. After that
+it syncs automatically. Keep this private - it stores your API
+key and data on your Drive.
+
+TIP: If you sync your .env (with your key) to Drive on one
+computer, then on another computer just install the app and
+click "Connect Drive" - your key and data download automatically
+(no need to re-enter the key).
+
+------------------------------------------------------------
+TROUBLESHOOTING
+
+- Red banner about the API key -> set your key (step 2), restart.
+- Logs are written to  _internal\app.log
+- Your progress (new passages, scores, boosted words) is stored
+  in  _internal\  - back up that folder to keep it.
+============================================================

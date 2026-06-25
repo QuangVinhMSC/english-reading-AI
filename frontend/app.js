@@ -62,3 +62,176 @@ function closeReaderTab(e) {
 }
 
 document.addEventListener("DOMContentLoaded", renderReaderTab);
+
+// ── Config nav link + Sign in to Drive button ──────────────────────────────────
+async function refreshDriveButton() {
+  const btn = document.getElementById("drive_btn");
+  if (!btn || btn.dataset.busy === "1") return;
+  let connected = false;
+  try { connected = (await fetch("/api/drive/state").then((r) => r.json())).connected; } catch (_) {}
+  if (connected) {
+    btn.textContent = "☁ Drive ✓";
+    btn.className = "text-sm px-2.5 py-1 rounded-md border border-green-200 bg-green-50 text-green-700 hover:bg-green-100";
+    btn.title = "Signed in to Google Drive — open Config to sync";
+  } else {
+    btn.textContent = "☁ Sign in to Drive";
+    btn.className = "text-sm px-2.5 py-1 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50";
+    btn.title = "Sign in to back up & sync your data (and API key)";
+  }
+}
+
+async function onDriveClick() {
+  const btn = document.getElementById("drive_btn");
+  if (!btn) return;
+  // Already signed in → just go to Config (compare/sync there).
+  try {
+    if ((await fetch("/api/drive/state").then((r) => r.json())).connected) {
+      location.href = "/config"; return;
+    }
+  } catch (_) {}
+  btn.dataset.busy = "1";
+  btn.textContent = "☁ Opening sign-in…";
+  btn.disabled = true;
+  try { await fetch("/api/drive/signin", { method: "POST" }); } catch (_) {}
+  // OAuth runs in the background (status pill shows progress). When connected,
+  // go to the Config tab as the spec requires.
+  let n = 0;
+  const t = setInterval(async () => {
+    let connected = false;
+    try { connected = (await fetch("/api/drive/state").then((r) => r.json())).connected; } catch (_) {}
+    if (connected) { clearInterval(t); location.href = "/config"; }
+    else if (++n > 90) { clearInterval(t); btn.dataset.busy = "0"; btn.disabled = false; refreshDriveButton(); }
+  }, 2000);
+}
+
+function setupNav() {
+  const nav = document.querySelector("nav");
+  if (!nav) return;
+  // Config link (after the built-in links, before injected widgets)
+  if (!document.getElementById("config_link")) {
+    const a = document.createElement("a");
+    a.id = "config_link";
+    a.href = "/config";
+    a.className = "text-sm text-gray-500 hover:text-gray-800";
+    a.textContent = "Config";
+    const anchor = document.getElementById("reader_tab_slot") || null;
+    nav.insertBefore(a, anchor);
+  }
+  // Sign in to Drive button (pushed right)
+  if (!document.getElementById("drive_btn")) {
+    const btn = document.createElement("button");
+    btn.id = "drive_btn";
+    btn.onclick = onDriveClick;
+    btn.className = "ml-auto text-sm px-2.5 py-1 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50";
+    btn.textContent = "☁ Sign in to Drive";
+    nav.appendChild(btn);
+    refreshDriveButton();
+  }
+}
+document.addEventListener("DOMContentLoaded", setupNav);
+
+// ── Guard for AI actions: send the user to Config when no key is set ────────────
+async function requireKey() {
+  try {
+    if ((await fetch("/api/status").then((r) => r.json())).key_ok) return true;
+  } catch (_) {}
+  location.href = "/config";
+  return false;
+}
+
+// ── Shared stats card (donuts) — used by the Config comparison ──────────────────
+function _donut(pct, color) {
+  const C = 2 * Math.PI * 15.9;
+  const dash = (pct / 100) * C;
+  return `<svg width="60" height="60" viewBox="0 0 36 36" style="transform:rotate(-90deg)">
+    <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e5e7eb" stroke-width="3"/>
+    <circle cx="18" cy="18" r="15.9" fill="none" stroke="${color}" stroke-width="3"
+      stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)},${C.toFixed(1)}"/>
+  </svg>`;
+}
+
+function statsCard(title, s) {
+  const sm = (s && s.summary) || {};
+  const vp = sm.vocab_total ? Math.round((sm.vocab_appeared / sm.vocab_total) * 100) : 0;
+  const gp = sm.grammar_total ? Math.round((sm.grammar_appeared / sm.grammar_total) * 100) : 0;
+  const cell = (pct, color, label, a, tot) => `
+    <div class="text-center">
+      <div class="relative inline-block">${_donut(pct, color)}
+        <span class="absolute inset-0 flex items-center justify-center text-xs font-bold text-gray-700">${pct}%</span>
+      </div>
+      <p class="text-xs text-gray-500 mt-1">${label}</p>
+      <p class="text-xs text-gray-700 tabular-nums">${(a || 0).toLocaleString()} / ${(tot || 0).toLocaleString()}</p>
+    </div>`;
+  return `<div class="border border-gray-200 rounded-lg p-4">
+    <h3 class="font-semibold text-gray-700 text-sm mb-3">${title}</h3>
+    <div class="flex gap-6 justify-center">
+      ${cell(vp, "#6366f1", "Vocab seen", sm.vocab_appeared, sm.vocab_total)}
+      ${cell(gp, "#10b981", "Grammar seen", sm.grammar_appeared, sm.grammar_total)}
+    </div>
+    <p class="text-xs text-gray-400 mt-3 text-center">New words: ${((s && s.newwords) || {}).total || 0}</p>
+  </div>`;
+}
+
+// ── Desktop app glue: heartbeat (close-to-quit) + status surfaced from backend ──
+// The console window is hidden, so backend progress is shown here. The server
+// exits when these heartbeats stop (i.e. the browser/tab is closed).
+(function () {
+  function beat() {
+    fetch("/api/heartbeat", { method: "POST", keepalive: true }).catch(() => {});
+  }
+  beat();
+  setInterval(beat, 2000);
+
+  function els() {
+    let pill = document.getElementById("app_status_pill");
+    if (!pill) {
+      pill = document.createElement("div");
+      pill.id = "app_status_pill";
+      pill.className = "fixed bottom-3 left-3 z-50 hidden items-center gap-2 px-3 py-1.5 " +
+                       "rounded-lg shadow-lg bg-gray-900 text-white text-xs";
+      document.body.appendChild(pill);
+    }
+    let banner = document.getElementById("app_key_banner");
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "app_key_banner";
+      // Small pill at the bottom-right (out of the way of the nav/buttons) that
+      // links to Config. The status pill lives bottom-left, so they don't overlap.
+      banner.className = "fixed bottom-3 right-3 z-50 hidden items-center gap-2 px-3 py-1.5 " +
+                         "rounded-lg shadow-lg bg-red-600 text-white text-xs cursor-pointer";
+      banner.onclick = () => { location.href = "/config"; };
+      document.body.appendChild(banner);
+    }
+    return { pill, banner };
+  }
+
+  async function pollStatus() {
+    try {
+      const s = await fetch("/api/status").then((r) => r.json());
+      const { pill, banner } = els();
+      // Hide on the Config page itself (you're already where you'd fix it).
+      const onConfig = location.pathname.replace(/\/$/, "") === "/config";
+      if (s.key_ok === false && !onConfig) {
+        banner.innerHTML = `<span>⚠</span><span>No API key — set one up →</span>`;
+        banner.title = s.key_help || "OpenAI API key not set.";
+        banner.classList.remove("hidden");
+        banner.classList.add("flex");
+      } else {
+        banner.classList.add("hidden");
+        banner.classList.remove("flex");
+      }
+      const active = /syncing|downloading|uploading|starting|shutting/i.test(s.status || "");
+      if (active) {
+        pill.innerHTML =
+          `<span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span><span>${s.status}</span>`;
+        pill.classList.remove("hidden");
+        pill.classList.add("flex");
+      } else {
+        pill.classList.add("hidden");
+        pill.classList.remove("flex");
+      }
+    } catch (_) {}
+  }
+  document.addEventListener("DOMContentLoaded", () => { els(); pollStatus(); });
+  setInterval(pollStatus, 3000);
+})();

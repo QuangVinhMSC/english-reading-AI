@@ -7,6 +7,7 @@ from typing import Optional
 from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 
+import drive_sync
 from generate_passage import PipelineConfig, run_pipeline
 
 router = APIRouter()
@@ -36,6 +37,7 @@ async def generate_endpoint(
     def run() -> None:
         try:
             run_pipeline(config, on_step)
+            drive_sync.trigger_sync()  # new passage + decayed weights → sync
         except Exception as exc:
             q.put({"error": str(exc)})
         finally:

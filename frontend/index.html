@@ -112,6 +112,7 @@
     let currentTopic = "";
 
     async function startGeneration() {
+      if (!(await requireKey())) return;
       const btn = document.getElementById("gen_btn");
       btn.disabled = true;
       btn.textContent = "Generating…";

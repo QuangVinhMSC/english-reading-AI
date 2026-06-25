@@ -19,11 +19,27 @@ DOMAIN_NAMES = {
 _APPEARED_EXPR = "COUNT(CASE WHEN weight != 1.0 THEN 1 END) * 100.0 / COUNT(*)"
 
 
+_EMPTY_STATS = {
+    "summary": {"vocab_total": 0, "vocab_appeared": 0, "grammar_total": 0, "grammar_appeared": 0},
+    "words": {"by_cefr": [], "by_domain": []},
+    "grammar": {"by_cefr": []},
+    "newwords": {"total": 0, "by_cefr": []},
+}
+
+
 @router.get("/stats")
-async def get_stats():
-    words_conn    = sqlite3.connect(BASE / "words.db")
-    grammar_conn  = sqlite3.connect(BASE / "grammar.db")
-    newwords_conn = sqlite3.connect(BASE / "newwords.db")
+def get_stats(source: str = "local"):
+    base = (BASE / ".drive_temp") if source == "remote" else BASE
+    # Guard: a comparison source may be missing its DBs.
+    if not all((base / db).exists() for db in ("words.db", "grammar.db", "newwords.db")):
+        return _EMPTY_STATS
+    return compute_stats(base)
+
+
+def compute_stats(base: Path) -> dict:
+    words_conn    = sqlite3.connect(base / "words.db")
+    grammar_conn  = sqlite3.connect(base / "grammar.db")
+    newwords_conn = sqlite3.connect(base / "newwords.db")
     try:
         words_by_cefr = [
             {
@@ -85,16 +101,3 @@ async def get_stats():
         words_conn.close()
         grammar_conn.close()
         newwords_conn.close()
-
-
-@router.post("/refresh-weights")
-async def refresh_weights():
-    results = {}
-    for db, table in [("words.db", "words"), ("grammar.db", "grammar"), ("newwords.db", "words")]:
-        conn = sqlite3.connect(BASE / db)
-        conn.execute(f"UPDATE {table} SET weight = 1.0")
-        count = conn.execute("SELECT changes()").fetchone()[0]
-        conn.commit()
-        conn.close()
-        results[db] = count
-    return {"reset": results}

@@ -3,3 +3,18 @@ __pycache__/
 *.pyc
 *.log
 olp-en-cefrj/
+
+# Drive sync credentials (rclone config with OAuth token) — never commit
+drive_config.conf
+# Drive comparison staging area
+.drive_temp/
+# Per-passage quiz/boost state (user data)
+passages/*.state.json
+# Per-feature model selection (user preference)
+model_config.json
+
+# PyInstaller build artifacts
+exe/build/
+exe/dist/
+exe/stage/
+exe/*.zip

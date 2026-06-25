@@ -1,14 +1,16 @@
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException
-from openai import OpenAI
 from pydantic import BaseModel
 
-load_dotenv(Path(__file__).parent.parent.parent / ".env")
-client = OpenAI()
+import drive_sync
+import model_config
+from api.routes import passages as passages_state
+from openai_client import client
+
 router = APIRouter()
 
 PASSAGES_DIR = Path(__file__).parent.parent.parent / "passages"
@@ -28,7 +30,7 @@ def _question_count(word_count: int) -> int:
 
 
 @router.post("/passages/{slug}/questions")
-async def get_questions(slug: str):
+def get_questions(slug: str):
     passage_path = PASSAGES_DIR / f"{slug}.txt"
     if not passage_path.exists():
         raise HTTPException(status_code=404, detail="Passage not found")
@@ -54,12 +56,18 @@ class EvaluateAnswersRequest(BaseModel):
 
 
 @router.post("/passages/{slug}/evaluate-answers")
-async def evaluate_answers(slug: str, req: EvaluateAnswersRequest):
+def evaluate_answers(slug: str, req: EvaluateAnswersRequest):
     cache_path = PASSAGES_DIR / f"{slug}.questions.json"
     if not cache_path.exists():
         raise HTTPException(status_code=404, detail="Questions not found — generate them first")
 
     questions = json.loads(cache_path.read_text(encoding="utf-8"))["questions"]
+
+    # Open-ended answers are graded against the passage itself (not the cached
+    # answer key), so a flawed generated key can't mark a passage-correct answer wrong.
+    passage_path = PASSAGES_DIR / f"{slug}.txt"
+    passage_text = passage_path.read_text(encoding="utf-8") if passage_path.exists() else ""
+
     results = []
     text_indices = []
 
@@ -67,6 +75,7 @@ async def evaluate_answers(slug: str, req: EvaluateAnswersRequest):
         qid = str(q["id"])
         user_ans = req.answers.get(qid, "").strip()
 
+        explanation = (q.get("explanation") or "").strip() or "No explanation provided."
         if q.get("options") is not None:
             correct = user_ans.lower() == q["answer"].strip().lower()
             results.append({
@@ -74,7 +83,7 @@ async def evaluate_answers(slug: str, req: EvaluateAnswersRequest):
                 "correct": correct,
                 "user_answer": user_ans,
                 "correct_answer": q["answer"],
-                "explanation": q["explanation"],
+                "explanation": explanation,
                 "quote": q.get("quote", ""),
             })
         else:
@@ -84,25 +93,38 @@ async def evaluate_answers(slug: str, req: EvaluateAnswersRequest):
                 "correct": False,
                 "user_answer": user_ans,
                 "correct_answer": q["answer"],
-                "explanation": q["explanation"],
+                "explanation": explanation,
                 "quote": q.get("quote", ""),
+                "question": q["question"],
             })
 
     if text_indices:
         text_items = [results[i] for i in text_indices]
-        _grade_text_answers(text_items)
+        _grade_text_answers(text_items, passage_text)
         for i, idx in enumerate(text_indices):
             results[idx]["correct"] = text_items[i]["correct"]
+            results[idx]["explanation"] = text_items[i]["explanation"]
+            results[idx]["quote"] = text_items[i]["quote"]
+            results[idx].pop("question", None)
 
     score = sum(1 for r in results if r["correct"])
     total = len(results)
 
-    return {
+    payload = {
         "score": score,
         "total": total,
         "percent": round(score / total * 100) if total else 0,
         "results": results,
     }
+
+    # Persist answers + score so they survive restarts, and sync to Drive.
+    state = passages_state.read_state(slug)
+    state["answers"] = req.answers
+    state["results"] = payload
+    passages_state.write_state(slug, state)
+    drive_sync.trigger_sync()
+
+    return payload
 
 
 def _generate_questions(text: str, n: int) -> dict:
@@ -156,7 +178,7 @@ Return ONLY valid JSON:
 {text}"""
 
     response = client.chat.completions.create(
-        model="gpt-4o",
+        model=model_config.get("questions"),
         messages=[
             {"role": "system", "content": "You are an expert IELTS question writer. Return only valid JSON."},
             {"role": "user", "content": prompt},
@@ -183,33 +205,84 @@ def _dedupe_main_purpose(data: dict) -> dict:
     return data
 
 
-def _grade_text_answers(items: list[dict]) -> None:
+def _norm(s: str) -> str:
+    """Lowercase, straighten curly quotes, and collapse whitespace for matching."""
+    s = s.replace("’", "'").replace("“", '"').replace("”", '"')
+    return re.sub(r"\s+", " ", s).strip().lower()
+
+
+def _split_paragraphs(passage: str) -> list[str]:
+    """Split the passage on blank lines (paragraphs A, B, C, … are blank-separated)."""
+    return [p.strip() for p in re.split(r"\n\s*\n", passage) if p.strip()]
+
+
+def _paragraph_for(quote: str, paragraphs: list[str], passage: str) -> str:
+    """Return the paragraph that contains the question's quote.
+
+    The quote is verbatim passage text, so it reliably locates the relevant
+    paragraph. Falls back to the whole passage when there's no quote or no match.
+    """
+    snippet = _norm(quote)[:40]
+    if snippet:
+        for p in paragraphs:
+            if snippet in _norm(p):
+                return p
+    return passage
+
+
+def _grade_text_answers(items: list[dict], passage: str) -> None:
+    """Grade open-ended answers against the passage, not the cached answer key.
+
+    Each question is judged against only its own related paragraph (located via the
+    question's quote), all in a single batched call. The model returns a
+    passage-grounded reason plus a supporting verbatim quote, which replace the
+    originally generated explanation/quote so every answer carries an explanation.
+    """
     if not items:
         return
 
-    pairs = "\n".join(
-        f'{i + 1}. Expected: "{it["correct_answer"]}" | User: "{it["user_answer"]}"'
+    paragraphs = _split_paragraphs(passage)
+    blocks = "\n\n---\n\n".join(
+        f'{i + 1}. PARAGRAPH:\n{_paragraph_for(it.get("quote", ""), paragraphs, passage)}\n\n'
+        f'Question: {it.get("question", "")}\n'
+        f'User answer: "{it["user_answer"]}"'
         for i, it in enumerate(items)
     )
 
-    prompt = f"""Grade each answer pair. Accept synonyms, paraphrases, and minor spelling errors as correct if the core meaning matches. Mark empty answers as incorrect.
+    prompt = f"""You are grading a learner's short answers to reading-comprehension questions.
+Each item below has its own PARAGRAPH from the reading passage. Judge each answer ONLY against
+its paragraph: is it a correct answer to that question according to the paragraph? Accept
+synonyms, paraphrases, and minor spelling errors when the core meaning matches. Do not require
+exact wording. Mark empty answers incorrect.
 
-{pairs}
+For EVERY item give a short "reason" (one sentence, grounded in the paragraph) and a "quote":
+a verbatim phrase or sentence copied from that paragraph that supports your judgment.
 
-Return ONLY valid JSON:
-{{"grades": [{{"index": 1, "correct": true}}, ...]}}"""
+{blocks}
+
+Return ONLY valid JSON with one entry per item:
+{{"grades": [{{"index": 1, "correct": true, "reason": "...", "quote": "...verbatim paragraph text..."}}, ...]}}"""
 
     response = client.chat.completions.create(
-        model="gpt-4o-mini",
+        model=model_config.get("grading"),
         messages=[
-            {"role": "system", "content": "You are an answer grader. Return only valid JSON."},
+            {"role": "system", "content": "You grade answers strictly against the paragraph shown for each one. Return only valid JSON."},
             {"role": "user", "content": prompt},
         ],
         response_format={"type": "json_object"},
         temperature=0.0,
     )
     grades = json.loads(response.choices[0].message.content).get("grades", [])
-    for g in grades:
-        idx = g["index"] - 1
-        if 0 <= idx < len(items):
-            items[idx]["correct"] = bool(g.get("correct", False))
+    by_index = {g.get("index"): g for g in grades if isinstance(g, dict)}
+    for i, it in enumerate(items):
+        g = by_index.get(i + 1, {})
+        it["correct"] = bool(g.get("correct", False))
+        reason = (g.get("reason") or "").strip()
+        quote = (g.get("quote") or "").strip()
+        # Guarantee every answer keeps an explanation, even if the model omits one.
+        if reason:
+            it["explanation"] = reason
+        elif not it.get("explanation"):
+            it["explanation"] = "Graded against the related paragraph."
+        if quote:
+            it["quote"] = quote

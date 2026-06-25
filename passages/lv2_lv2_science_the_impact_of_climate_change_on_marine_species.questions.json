@@ -1,0 +1,121 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "main_idea",
+      "question": "What is the main idea of the passage?",
+      "options": [
+        "A. The impact of climate change on terrestrial ecosystems.",
+        "B. The effects of climate change on marine species and ecosystems.",
+        "C. The role of technology in combating climate change.",
+        "D. The historical adaptation of life to environmental changes."
+      ],
+      "answer": "B",
+      "explanation": "The passage discusses various ways climate change affects marine species and ecosystems, including migration, ocean acidification, and species population changes.",
+      "quote": "Climate change is increasingly affecting marine species, altering the balance of life in the oceans."
+    },
+    {
+      "id": 2,
+      "type": "detail_comprehension",
+      "question": "What happens to coral reefs as a result of ocean warming?",
+      "options": null,
+      "answer": "coral reefs bleach",
+      "explanation": "The passage states that warming ocean waters can cause coral reefs to bleach, affecting marine species that depend on them.",
+      "quote": "the warming of ocean waters can cause coral reefs to bleach."
+    },
+    {
+      "id": 3,
+      "type": "inference",
+      "question": "What can be inferred about the future of marine biodiversity if current climate trends continue?",
+      "options": [
+        "A. Marine biodiversity will remain stable.",
+        "B. Marine biodiversity will face severe threats.",
+        "C. Marine biodiversity will increase.",
+        "D. Marine biodiversity will be unaffected."
+      ],
+      "answer": "B",
+      "explanation": "The passage indicates that if current trends persist, the biological diversity of our oceans will face severe threats.",
+      "quote": "if current trends persist, the biological diversity of our oceans will face severe threats."
+    },
+    {
+      "id": 4,
+      "type": "vocabulary_in_context",
+      "question": "What does the word 'susceptible' in paragraph D mean?",
+      "options": [
+        "A. Resistant",
+        "B. Vulnerable",
+        "C. Unaffected",
+        "D. Immune"
+      ],
+      "answer": "B",
+      "explanation": "The context suggests that turtles are particularly vulnerable to climate change impacts such as rising sea levels and temperature variations.",
+      "quote": "Some species, such as turtles, are particularly susceptible to climate change."
+    },
+    {
+      "id": 5,
+      "type": "reference",
+      "question": "What does 'these developments' in paragraph E refer to?",
+      "options": [
+        "A. The thriving of jellyfish populations.",
+        "B. The decline of turtle populations.",
+        "C. The bleaching of coral reefs.",
+        "D. The acidification of oceans."
+      ],
+      "answer": "A",
+      "explanation": "'These developments' refers to the thriving of jellyfish populations and their potential impact on ecosystems and human activities.",
+      "quote": "Jellyfish populations have surged in certain areas, as they adapt more readily to changes in water temperature and quality."
+    },
+    {
+      "id": 6,
+      "type": "cause_and_effect",
+      "question": "What effect does rising atmospheric carbon dioxide have on oceans?",
+      "options": [
+        "A. It increases ocean salinity.",
+        "B. It causes ocean acidification.",
+        "C. It decreases ocean temperature.",
+        "D. It stabilizes ocean currents."
+      ],
+      "answer": "B",
+      "explanation": "Rising atmospheric carbon dioxide leads to more of the gas being absorbed by the oceans, causing ocean acidification.",
+      "quote": "As atmospheric carbon dioxide levels rise, more of this gas is absorbed by the oceans, leading to a drop in seawater pH and making it more acidic."
+    },
+    {
+      "id": 7,
+      "type": "author_purpose",
+      "question": "What is the author's primary purpose in writing this passage?",
+      "options": [
+        "A. To describe the history of marine life adaptation.",
+        "B. To argue against the use of fossil fuels.",
+        "C. To inform about the impacts of climate change on marine life.",
+        "D. To promote jellyfish as a sustainable food source."
+      ],
+      "answer": "C",
+      "explanation": "The author aims to inform readers about the various impacts of climate change on marine life and ecosystems.",
+      "quote": "Climate change is increasingly affecting marine species, altering the balance of life in the oceans."
+    },
+    {
+      "id": 8,
+      "type": "true_false_not_given",
+      "question": "The passage states that all marine species are negatively affected by climate change.",
+      "options": [
+        "True",
+        "False",
+        "Not Given"
+      ],
+      "answer": "False",
+      "explanation": "The passage mentions that while some species struggle, others like jellyfish thrive under new conditions.",
+      "quote": "While some species are struggling, others, like jellyfish, are thriving under new conditions."
+    },
+    {
+      "id": 9,
+      "type": "sentence_completion",
+      "question": "Scientists are using robots to monitor ocean conditions and track species' movements to provide ______.",
+      "options": null,
+      "answer": "crucial data",
+      "explanation": "The passage explains that robots provide crucial data to help understand ongoing changes in ocean conditions.",
+      "quote": "Robots are employed to monitor ocean conditions and track species' movements, providing crucial data to help us understand ongoing changes."
+    }
+  ],
+  "slug": "lv2_lv2_science_the_impact_of_climate_change_on_marine_species",
+  "generated_at": "2026-06-20T08:22:37.247142+00:00"
+}

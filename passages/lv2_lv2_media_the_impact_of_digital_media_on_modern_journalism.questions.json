@@ -1,0 +1,98 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "main_idea",
+      "question": "What is the main idea of the passage?",
+      "options": [
+        "A. The decline of traditional media.",
+        "B. The rise and impact of digital media on journalism.",
+        "C. The challenges faced by citizen journalists.",
+        "D. The role of multimedia in storytelling."
+      ],
+      "answer": "B",
+      "explanation": "The passage discusses how digital media has reshaped journalism, its challenges, and its future role.",
+      "quote": "The advent of digital media has profoundly reshaped modern journalism."
+    },
+    {
+      "id": 2,
+      "type": "detail_comprehension",
+      "question": "According to the passage, what has digital media allowed journalists to do?",
+      "options": null,
+      "answer": "share stories instantly",
+      "explanation": "Digital media enables journalists to share stories with a global audience instantly.",
+      "quote": "This transformation has allowed journalists to share stories instantly with a global audience."
+    },
+    {
+      "id": 3,
+      "type": "inference",
+      "question": "What can be inferred about the future of journalism from the passage?",
+      "options": [
+        "A. Traditional media will regain its dominance.",
+        "B. Digital media will continue to play a crucial role.",
+        "C. Citizen journalism will replace professional journalism.",
+        "D. Misinformation will be completely eliminated."
+      ],
+      "answer": "B",
+      "explanation": "The passage suggests digital media will remain pivotal in shaping journalism's future.",
+      "quote": "digital media's role will undoubtedly remain pivotal in shaping the future of news."
+    },
+    {
+      "id": 4,
+      "type": "vocabulary_in_context",
+      "question": "What does the word 'advent' in paragraph A most closely mean?",
+      "options": [
+        "A. Decline",
+        "B. Arrival",
+        "C. Departure",
+        "D. End"
+      ],
+      "answer": "B",
+      "explanation": "In the context, 'advent' refers to the arrival or beginning of digital media.",
+      "quote": "The advent of digital media has profoundly reshaped modern journalism."
+    },
+    {
+      "id": 5,
+      "type": "cause_and_effect",
+      "question": "What effect has the internet had on citizen journalism?",
+      "options": [
+        "A. It has decreased the diversity of news.",
+        "B. It has increased the reliability of news.",
+        "C. It has facilitated the growth of citizen journalism.",
+        "D. It has eliminated the need for professional journalists."
+      ],
+      "answer": "C",
+      "explanation": "The internet has enabled ordinary individuals to report events, increasing citizen journalism.",
+      "quote": "The internet has also facilitated the growth of citizen journalism."
+    },
+    {
+      "id": 6,
+      "type": "true_false_not_given",
+      "question": "Citizen journalists always adhere to established journalistic standards.",
+      "options": [
+        "True",
+        "False",
+        "Not Given"
+      ],
+      "answer": "False",
+      "explanation": "The passage states that citizen journalists might not always follow journalistic standards.",
+      "quote": "citizen reporters might not always adhere to established journalistic standards"
+    },
+    {
+      "id": 7,
+      "type": "author_purpose",
+      "question": "What is the author's purpose in writing this passage?",
+      "options": [
+        "A. To criticize traditional media.",
+        "B. To highlight the challenges of digital media.",
+        "C. To explore the impact of digital media on journalism.",
+        "D. To predict the end of professional journalism."
+      ],
+      "answer": "C",
+      "explanation": "The author aims to explore how digital media impacts journalism, including its challenges and opportunities.",
+      "quote": "The advent of digital media has profoundly reshaped modern journalism."
+    }
+  ],
+  "slug": "lv2_lv2_media_the_impact_of_digital_media_on_modern_journalism",
+  "generated_at": "2026-06-17T01:22:14.184829+00:00"
+}

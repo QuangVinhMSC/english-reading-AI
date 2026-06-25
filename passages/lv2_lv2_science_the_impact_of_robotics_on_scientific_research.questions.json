@@ -1,0 +1,121 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "main_idea",
+      "question": "What is the main idea of the passage?",
+      "options": [
+        "A. Robotics is replacing human researchers in laboratories.",
+        "B. Robotics enhances scientific research by improving efficiency and precision.",
+        "C. Robotics is only useful in dangerous environments.",
+        "D. Robotics has limited applications in scientific fields."
+      ],
+      "answer": "B",
+      "explanation": "The passage discusses how robotics enhances scientific research by increasing efficiency and precision across various fields.",
+      "quote": "Robots have become indispensable in laboratories and research facilities worldwide, bringing a level of efficiency and precision..."
+    },
+    {
+      "id": 2,
+      "type": "detail_comprehension",
+      "question": "What role do robots play in microbiological studies?",
+      "options": null,
+      "answer": "handle samples with precision",
+      "explanation": "Robots handle samples with precision, minimizing contamination risks in microbiological studies.",
+      "quote": "In microbiological studies, for instance, robots are able to handle samples with remarkable precision, minimizing the risk of contamination..."
+    },
+    {
+      "id": 3,
+      "type": "inference",
+      "question": "What can be inferred about the future role of robotics in scientific research?",
+      "options": [
+        "A. Robotics will replace human scientists.",
+        "B. Robotics will continue to expand and offer new possibilities.",
+        "C. Robotics will become less important as technology advances.",
+        "D. Robotics will only be used in specific scientific fields."
+      ],
+      "answer": "B",
+      "explanation": "The passage suggests that as technology advances, robotics will expand and offer new possibilities in research.",
+      "quote": "As technology continues to advance, the role of robotics is set to expand even further, offering new possibilities for exploration and discovery."
+    },
+    {
+      "id": 4,
+      "type": "vocabulary_in_context",
+      "question": "What does the word 'indispensable' in paragraph A mean?",
+      "options": [
+        "A. Unnecessary",
+        "B. Essential",
+        "C. Optional",
+        "D. Replaceable"
+      ],
+      "answer": "B",
+      "explanation": "The context suggests that robots are essential in laboratories and research facilities.",
+      "quote": "Robots have become indispensable in laboratories and research facilities worldwide..."
+    },
+    {
+      "id": 5,
+      "type": "reference",
+      "question": "What does 'these robots' in paragraph B refer to?",
+      "options": [
+        "A. Robots used in paleontology",
+        "B. Robots used in microbiological studies",
+        "C. Robotic submarines",
+        "D. Robots used in data analysis"
+      ],
+      "answer": "B",
+      "explanation": "'These robots' refers to the robots handling samples in microbiological studies.",
+      "quote": "In microbiological studies, for instance, robots are able to handle samples with remarkable precision..."
+    },
+    {
+      "id": 6,
+      "type": "cause_and_effect",
+      "question": "Why are robots beneficial in the field of paleontology?",
+      "options": [
+        "A. They replace paleontologists.",
+        "B. They can conduct continuous examinations with precision.",
+        "C. They can predict future fossil discoveries.",
+        "D. They are cheaper than human researchers."
+      ],
+      "answer": "B",
+      "explanation": "Robots conduct continuous examinations with precision, which is beneficial in analyzing fragile fossils.",
+      "quote": "Fossils, which are often fragile and demand careful scrutiny, benefit from the precision of robotic technology."
+    },
+    {
+      "id": 7,
+      "type": "author_purpose",
+      "question": "What is the author's purpose in writing this passage?",
+      "options": [
+        "A. To argue against the use of robotics in research",
+        "B. To highlight the various applications and benefits of robotics in scientific research",
+        "C. To describe the history of robotics",
+        "D. To explain how robots are replacing human jobs"
+      ],
+      "answer": "B",
+      "explanation": "The author aims to highlight the applications and benefits of robotics in enhancing scientific research.",
+      "quote": "This technological advancement is not solely about increasing speed; it is fundamentally transforming the methodologies employed in scientific inquiry."
+    },
+    {
+      "id": 8,
+      "type": "true_false_not_given",
+      "question": "Robots have completely replaced human researchers in laboratories.",
+      "options": [
+        "True",
+        "False",
+        "Not Given"
+      ],
+      "answer": "False",
+      "explanation": "The passage states that robots are crucial partners, not replacements, in research.",
+      "quote": "While robots are not poised to replace scientists, they are crucial partners in the research process..."
+    },
+    {
+      "id": 9,
+      "type": "sentence_completion",
+      "question": "Robots assist in tracking disease outbreaks, contributing to __________.",
+      "options": null,
+      "answer": "preventive measures and public health planning",
+      "explanation": "Robots track disease outbreaks, aiding in preventive measures and public health planning.",
+      "quote": "Similarly, in epidemiology, robots assist in tracking disease outbreaks, contributing to preventive measures and public health planning."
+    }
+  ],
+  "slug": "lv2_lv2_science_the_impact_of_robotics_on_scientific_research",
+  "generated_at": "2026-06-20T07:41:04.674754+00:00"
+}
