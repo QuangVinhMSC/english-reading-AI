@@ -5,7 +5,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 
 import model_config
-from openai_client import client
+from openai_client import create_chat
 
 router = APIRouter()
 
@@ -95,7 +95,7 @@ Return ONLY valid JSON:
 --- PASSAGE ---
 {passage}"""
 
-    response = client.chat.completions.create(
+    response = create_chat(
         model=model_config.get("grammar"),
         messages=[
             {"role": "system", "content": "You are an expert English grammar explainer. Return only valid JSON."},

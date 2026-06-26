@@ -80,6 +80,10 @@
                 class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-medium py-2.5 rounded-lg text-sm transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
                 Generate Passage
               </button>
+              <button id="stop_btn" onclick="Gen.stop()"
+                class="hidden w-full bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-medium py-2.5 rounded-lg text-sm transition-colors">
+                Stop
+              </button>
             </div>
           </div>
         </div>
@@ -378,6 +382,7 @@
         </div>
         <div class="flex items-center gap-3 shrink-0">
           <span id="modal_wc" class="text-xs text-gray-400"></span>
+          <button id="modal_del" class="text-xs text-gray-400 hover:text-red-600 font-medium" title="Delete passage">🗑 Delete</button>
           <button onclick="Lib.closeModal()" class="text-gray-400 hover:text-gray-600 text-xl leading-none">✕</button>
         </div>
       </div>

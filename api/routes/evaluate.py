@@ -6,7 +6,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 import model_config
-from openai_client import client
+from openai_client import create_chat
 
 router = APIRouter()
 BASE = Path(__file__).parent.parent.parent
@@ -44,7 +44,7 @@ Return ONLY valid JSON:
 
 For misunderstood_words: list only English vocabulary items (single words or short fixed phrases) from the passage that appear misunderstood or omitted. Exclude grammar concepts and function words."""
 
-    response = client.chat.completions.create(
+    response = create_chat(
         model=model_config.get("evaluate"),
         messages=[
             {"role": "system", "content": "You are an expert IELTS comprehension evaluator. Return only valid JSON."},
@@ -109,7 +109,7 @@ Return ONLY valid JSON:
 
 Words: {json.dumps(words)}"""
 
-    response = client.chat.completions.create(
+    response = create_chat(
         model="gpt-4o-mini",
         messages=[
             {"role": "system", "content": "You are a vocabulary classifier. Return only valid JSON."},

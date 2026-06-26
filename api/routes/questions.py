@@ -9,7 +9,7 @@ from pydantic import BaseModel
 import drive_sync
 import model_config
 from api.routes import passages as passages_state
-from openai_client import client
+from openai_client import create_chat
 
 router = APIRouter()
 
@@ -177,7 +177,7 @@ Return ONLY valid JSON:
 --- PASSAGE ---
 {text}"""
 
-    response = client.chat.completions.create(
+    response = create_chat(
         model=model_config.get("questions"),
         messages=[
             {"role": "system", "content": "You are an expert IELTS question writer. Return only valid JSON."},
@@ -263,7 +263,7 @@ a verbatim phrase or sentence copied from that paragraph that supports your judg
 Return ONLY valid JSON with one entry per item:
 {{"grades": [{{"index": 1, "correct": true, "reason": "...", "quote": "...verbatim paragraph text..."}}, ...]}}"""
 
-    response = client.chat.completions.create(
+    response = create_chat(
         model=model_config.get("grading"),
         messages=[
             {"role": "system", "content": "You grade answers strictly against the paragraph shown for each one. Return only valid JSON."},

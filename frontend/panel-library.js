@@ -25,8 +25,12 @@ const Lib = (() => {
         </div>
         <div class="flex items-center justify-between mt-1">
           <p class="text-xs text-gray-400">${p.word_count} words</p>
-          <a href="#/reader/${p.slug}" onclick="event.stopPropagation()"
-            class="text-xs text-blue-600 hover:text-blue-800 font-medium">Open in Reader →</a>
+          <div class="flex items-center gap-3">
+            <button onclick="Lib.del(event, '${p.slug}', this)"
+              class="text-xs text-gray-400 hover:text-red-600 font-medium" title="Delete passage">🗑 Delete</button>
+            <a href="#/reader/${p.slug}" onclick="event.stopPropagation()"
+              class="text-xs text-blue-600 hover:text-blue-800 font-medium">Open in Reader →</a>
+          </div>
         </div>`;
       card.onclick = () => openPassage(p.slug);
       grid.appendChild(card);
@@ -35,6 +39,7 @@ const Lib = (() => {
 
   async function openPassage(slug) {
     const data = await fetch(`/api/passages/${slug}`).then(r => r.json());
+    document.getElementById("modal_del").onclick = (e) => del(e, slug);
     document.getElementById("modal_title").textContent = data.topic;
     document.getElementById("modal_wc").textContent = data.word_count + " words";
     document.getElementById("modal_badges").innerHTML = [
@@ -68,8 +73,27 @@ const Lib = (() => {
     if (e.key === "Escape" && !document.getElementById("modal").classList.contains("hidden")) closeModal();
   });
 
+  async function del(e, slug, btn) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    if (!confirm("Delete this passage and its questions/answers? This cannot be undone.")) return;
+    if (btn) { btn.disabled = true; btn.textContent = "Deleting…"; }
+    try {
+      const r = await fetch(`/api/passages/${slug}`, { method: "DELETE" });
+      if (!r.ok) throw new Error("delete failed");
+    } catch (_) {
+      alert("Could not delete the passage.");
+      if (btn) { btn.disabled = false; btn.textContent = "🗑 Delete"; }
+      return;
+    }
+    // If this passage is the open Reader tab, close it.
+    const open = JSON.parse(localStorage.getItem("open_reader") || "null");
+    if (open && open.slug === slug) closeReaderTab();
+    closeModal();
+    load();
+  }
+
   // Refresh on each open so newly generated passages show up (no in-progress
   // state to preserve here).
-  return { init() { load(); }, show() { load(); }, openPassage, closeModal };
+  return { init() { load(); }, show() { load(); }, openPassage, closeModal, del };
 })();
 Router.register("library", Lib);

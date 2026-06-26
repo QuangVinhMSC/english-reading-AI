@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 from nltk.stem import WordNetLemmatizer
 
 import model_config
-from openai_client import client
+from openai_client import client, create_chat
 
 _lemmatizer = WordNetLemmatizer()
 
@@ -355,7 +355,7 @@ Return ONLY valid JSON:
 
 Words: {json.dumps(words)}"""
 
-    response = client.chat.completions.create(
+    response = create_chat(
         model="gpt-4o-mini",
         messages=[
             {"role": "system", "content": "You are a vocabulary classifier. Return only valid JSON."},
@@ -387,7 +387,7 @@ Input: {json.dumps(classified)}
 Return ONLY valid JSON with the accepted words (omit rejected ones):
 {{"words": [{{"word": "...", "pos": "...", "cefr": "...", "domain": <int>}}, ...]}}"""
 
-    response = client.chat.completions.create(
+    response = create_chat(
         model="gpt-4o-mini",
         messages=[
             {"role": "system", "content": "You are a strict vocabulary verifier. Return only valid JSON."},

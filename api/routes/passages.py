@@ -77,6 +77,27 @@ async def get_passage(slug: str):
     return {"slug": slug, "text": text, "word_count": len(text.split()), **parse_slug(slug)}
 
 
+# Sidecars written alongside a passage's .txt (see CLAUDE.md "Sidecar & Config Files").
+_SIDECAR_SUFFIXES = [
+    ".txt", ".grammar.json", ".grammar-explained.json", ".questions.json", ".state.json",
+]
+
+
+@router.delete("/passages/{slug}")
+async def delete_passage(slug: str):
+    path = PASSAGES_DIR / f"{slug}.txt"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Passage not found")
+    removed = []
+    for suffix in _SIDECAR_SUFFIXES:
+        f = PASSAGES_DIR / f"{slug}{suffix}"
+        if f.exists():
+            f.unlink()
+            removed.append(f.name)
+    drive_sync.delete_passage(slug)   # mirror the deletion to Drive (background, guarded)
+    return {"deleted": True, "slug": slug, "removed": removed}
+
+
 # ── Vocab endpoints ────────────────────────────────────────────────────────────
 
 @router.get("/passages/{slug}/vocab")

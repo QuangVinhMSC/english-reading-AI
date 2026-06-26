@@ -265,6 +265,24 @@ def startup_sync() -> None:
         _status(f"Drive sync skipped: {exc}")
 
 
+def delete_passage(slug: str) -> None:
+    """Delete a passage and its sidecars from the remote, in the background.
+
+    ``rclone copy`` never removes files, so a local delete alone would leave the
+    passage lingering on Drive. We target only ``{slug}.*`` under passages/ so no
+    other data can be touched. No-op (and never blocking) when Drive isn't set up.
+    """
+    if not configured() or not slug:
+        return
+
+    def _run_delete() -> None:
+        with _lock:
+            _run(["delete", f"{REMOTE}/passages", "--include", f"{slug}.*"])
+
+    t = threading.Thread(target=_run_delete, daemon=True)
+    t.start()
+
+
 def _do_push() -> None:
     with _lock:
         _status("Syncing to Drive…")

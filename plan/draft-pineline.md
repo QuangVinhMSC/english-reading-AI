@@ -1,12 +1,6 @@
-## Problems
-
-1. **Tabs keep reloading every time I switch between them.** I want each tab to preserve its current state and continue from where it left off instead of resetting.
-
-   For example:
-
-   * If a passage is being generated and I switch to another tab, when I come back I should still see the ongoing generation progress instead of losing it.
-   * The **Config** tab should not reload and reinitialize every time it is opened; it should preserve its existing state.
-
-2. The **Sign Out** functionality mentioned in `update10.md` is completely missing. I cannot find it anywhere in the UI.
-
-3. For some reason, the **API Management** section described in `update9.md` has also disappeared. I'm not sure why it is no longer present.
+problem:
+The program is prone to unexpected termination, even though the frontend remains open. Testing reveals that after a period of inactivity—or after switching to other applications and returning to the program—it becomes completely unresponsive; subsequently, reloading the frontend shows that the program has actually shut down. Please identify the cause and provide a solution.
+The API version update seems to be working fine, but the answer grading function fails to work when using GPT-5.5. provide reasons and solutions.
+I want to add a "delete passage" button so I can remove posts I'm not happy with.
+I want to add a button to stop the passage generation process so I can halt it when needed.
+Write everything into the `update12.md` file, then implement `update12.md`.

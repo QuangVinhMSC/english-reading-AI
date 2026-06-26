@@ -7,6 +7,7 @@ changes. After a Drive pull, call :func:`reload` to re-read ``.env`` and force a
 rebuild so the new key takes effect without restarting the app.
 """
 import os
+import re
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -36,6 +37,27 @@ class _LazyClient:
 
 
 client = _LazyClient()
+
+
+def supports_temperature(model: str) -> bool:
+    """False for models that reject an explicit ``temperature`` other than 1.
+
+    The GPT-5 family and the o-series reasoning models only accept the default
+    temperature; passing e.g. ``0.0`` makes the Chat Completions call 400.
+    """
+    m = (model or "").lower()
+    return not (m.startswith("gpt-5") or re.match(r"^o\d", m))
+
+
+def create_chat(model, messages, *, temperature=None, **kwargs):
+    """``chat.completions.create`` that omits ``temperature`` when unsupported.
+
+    Lets every feature keep its preferred temperature while still working when the
+    user points a role at a GPT-5 / reasoning model (which would otherwise error).
+    """
+    if temperature is not None and supports_temperature(model):
+        kwargs["temperature"] = temperature
+    return _resolve().chat.completions.create(model=model, messages=messages, **kwargs)
 
 
 def reload() -> None:

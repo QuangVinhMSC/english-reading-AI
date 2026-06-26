@@ -3,12 +3,15 @@
 const Gen = (() => {
   const STEP_ICONS = ["", "⚙️", "📚", "🎯", "📝", "✍️", "🔍", "✨", "🔗", "💾"];
   let currentTopic = "";
+  let es = null;       // in-flight EventSource (survives tab switches)
+  let jobId = null;    // server-side job id, used to cancel
 
   async function start() {
     if (!(await requireKey())) return;
     const btn = document.getElementById("gen_btn");
     btn.disabled = true;
     btn.textContent = "Generating…";
+    showStop(true);
 
     document.getElementById("empty_state").classList.add("hidden");
     document.getElementById("passage_wrap").classList.add("hidden");
@@ -24,25 +27,54 @@ const Gen = (() => {
       domain:        document.getElementById("domain").value,
     });
 
-    const es = new EventSource(`/api/generate?${params}`);
+    jobId = null;
+    es = new EventSource(`/api/generate?${params}`);
 
     es.onmessage = (e) => {
       const data = JSON.parse(e.data);
+      if (data.job_id) { jobId = data.job_id; return; }
       if (data.error) {
         appendLog(log, null, null, "Error", data.error, true);
-        es.close(); resetBtn(btn); return;
+        finish(btn); return;
+      }
+      if (data.cancelled) {
+        appendLog(log, null, null, "Stopped", "Generation cancelled.", true);
+        finish(btn); return;
       }
       if (data.topic) currentTopic = data.topic;
       appendLog(log, data.step, data.total, data.label, data.detail);
       if (data.step === data.total && data.passage) {
-        showPassage(data); es.close(); resetBtn(btn);
+        showPassage(data); finish(btn);
       }
     };
 
     es.onerror = () => {
       appendLog(log, null, null, "Connection lost", "", true);
-      es.close(); resetBtn(btn);
+      finish(btn);
     };
+  }
+
+  async function stop() {
+    const id = jobId;
+    if (id) {
+      try { await fetch(`/api/generate/${id}/cancel`, { method: "POST" }); } catch (_) {}
+    }
+    const log = document.getElementById("progress_log");
+    appendLog(log, null, null, "Stopping…", "Cancelling after the current step.", true);
+    document.getElementById("stop_btn").disabled = true;
+  }
+
+  function finish(btn) {
+    if (es) { es.close(); es = null; }
+    jobId = null;
+    resetBtn(btn);
+  }
+
+  function showStop(on) {
+    const stopBtn = document.getElementById("stop_btn");
+    stopBtn.disabled = false;
+    stopBtn.classList.toggle("hidden", !on);
+    document.getElementById("gen_btn").classList.toggle("hidden", on);
   }
 
   function appendLog(log, step, total, label, detail, isError = false) {
@@ -85,8 +117,9 @@ const Gen = (() => {
   function resetBtn(btn) {
     btn.disabled = false;
     btn.textContent = "Generate Passage";
+    showStop(false);
   }
 
-  return { init() {}, start };
+  return { init() {}, start, stop };
 })();
 Router.register("generate", Gen);

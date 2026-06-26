@@ -199,13 +199,24 @@ function statsCard(title, s) {
   </div>`;
 }
 
-// ── Desktop app glue: heartbeat (close-to-quit) + status surfaced from backend ──
+// ── Desktop app glue: liveness socket (close-to-quit) + status from backend ──
 (function () {
-  function beat() {
-    fetch("/api/heartbeat", { method: "POST", keepalive: true }).catch(() => {});
+  // A WebSocket is the liveness signal: it stays open while the tab is merely
+  // hidden/throttled (so the server won't quit on us), but drops the instant the
+  // tab/browser is closed (so the server can shut itself down). Auto-reconnect so a
+  // page reload re-establishes it.
+  function connectAlive() {
+    let ws;
+    try {
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      ws = new WebSocket(`${proto}://${location.host}/ws/alive`);
+    } catch (_) {
+      setTimeout(connectAlive, 2000);
+      return;
+    }
+    ws.onclose = () => setTimeout(connectAlive, 1000);
   }
-  beat();
-  setInterval(beat, 2000);
+  connectAlive();
 
   function els() {
     let pill = document.getElementById("app_status_pill");

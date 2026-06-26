@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 
 import openai
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -52,31 +52,52 @@ async def get_status():
 
 
 # ── Shutdown when the frontend (browser) goes away ──────────────────────────────
-# The page sends a heartbeat every couple of seconds. If they stop arriving the
-# browser was closed, so we exit. A startup grace period avoids exiting before the
-# browser has had a chance to open.
+# The page holds a WebSocket open to the server. Unlike a timer heartbeat, the
+# socket survives a backgrounded/throttled/frozen tab (the page isn't unloaded),
+# so we never kill the server just because the user switched away. When the tab or
+# browser is actually closed the socket drops immediately, so we can exit promptly
+# (a small grace lets a page reload reconnect first).
 
-_HEARTBEAT_GRACE = 12.0      # seconds without a heartbeat → assume closed
-_STARTUP_GRACE   = 90.0      # seconds to wait for the first heartbeat
-_last_beat = time.time()
-_seen_beat = False
+_STARTUP_GRACE = 90.0        # seconds to wait for the first connection
+_CLOSE_GRACE   = 8.0         # seconds after the last socket drops → assume closed
+_live_conns = 0
+_seen_conn = False
+_last_disconnect = time.time()
 _start_time = time.time()
 
 
 @app.post("/api/heartbeat")
 async def heartbeat():
-    global _last_beat, _seen_beat
-    _last_beat = time.time()
-    _seen_beat = True
+    # Kept as a no-op so older cached clients don't 404; liveness is now the socket.
     return {"ok": True}
+
+
+@app.websocket("/ws/alive")
+async def alive(ws: WebSocket):
+    global _live_conns, _seen_conn, _last_disconnect
+    await ws.accept()
+    _live_conns += 1
+    _seen_conn = True
+    try:
+        while True:
+            await ws.receive_text()  # blocks until the browser closes the socket
+    except WebSocketDisconnect:
+        pass
+    except Exception:
+        pass
+    finally:
+        _live_conns -= 1
+        _last_disconnect = time.time()
 
 
 def _watchdog() -> None:
     while True:
         time.sleep(2.0)
         now = time.time()
-        if _seen_beat:
-            if now - _last_beat > _HEARTBEAT_GRACE:
+        if _live_conns > 0:
+            continue
+        if _seen_conn:
+            if now - _last_disconnect > _CLOSE_GRACE:
                 set_status("Frontend closed — shutting down.")
                 os._exit(0)
         elif now - _start_time > _STARTUP_GRACE:
