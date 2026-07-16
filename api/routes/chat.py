@@ -1,8 +1,7 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-import model_config
-from openai_client import client
+import llm
 
 router = APIRouter()
 
@@ -34,8 +33,5 @@ def chat(req: ChatRequest):
         )
     )
     msgs = [{"role": "system", "content": system}] + [m.model_dump() for m in req.messages]
-    resp = client.chat.completions.create(
-        model=model_config.get("chat"),
-        messages=msgs,
-    )
-    return {"reply": resp.choices[0].message.content}
+    reply = llm.chat_text("chat", messages=msgs)
+    return {"reply": reply}

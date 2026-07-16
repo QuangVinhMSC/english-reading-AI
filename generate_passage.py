@@ -9,8 +9,7 @@ from typing import Callable, Optional
 from dotenv import load_dotenv
 from nltk.stem import WordNetLemmatizer
 
-import model_config
-from openai_client import client, create_chat
+import llm
 
 _lemmatizer = WordNetLemmatizer()
 
@@ -159,15 +158,11 @@ Tasks:
 Return ONLY valid JSON:
 {{"topic": "<specific topic>", "word_ids": [<id>, ...]}}"""
 
-    response = client.chat.completions.create(
-        model=model_config.get("passage"),
-        messages=[
-            {"role": "system", "content": "You are an expert IELTS content creator. Return only valid JSON."},
-            {"role": "user", "content": prompt},
-        ],
-        response_format={"type": "json_object"},
+    data = llm.chat_json(
+        "passage",
+        system="You are an expert IELTS content creator. Return only valid JSON.",
+        user=prompt,
     )
-    data = json.loads(response.choices[0].message.content)
     return data["topic"], [int(i) for i in data["word_ids"]]
 
 
@@ -230,15 +225,11 @@ Return ONLY valid JSON:
 
 
 def generate_with_grammar(prompt: str) -> tuple[str, list[int]]:
-    response = client.chat.completions.create(
-        model=model_config.get("passage"),
-        messages=[
-            {"role": "system", "content": "You are an expert IELTS reading passage writer. Return only valid JSON."},
-            {"role": "user", "content": prompt},
-        ],
-        response_format={"type": "json_object"},
+    data = llm.chat_json(
+        "passage",
+        system="You are an expert IELTS reading passage writer. Return only valid JSON.",
+        user=prompt,
     )
-    data = json.loads(response.choices[0].message.content)
     return data["passage"].strip(), [int(i) for i in data["grammar_ids"]]
 
 
@@ -273,14 +264,11 @@ Evaluate on:
    - Argument structure: {reading_profile["argument_structure"]}
 
 End with a clear list of improvements the rewriter should make."""
-    response = client.chat.completions.create(
-        model=model_config.get("passage"),
-        messages=[
-            {"role": "system", "content": "You are an expert IELTS passage evaluator."},
-            {"role": "user", "content": eval_prompt},
-        ],
-    )
-    return response.choices[0].message.content.strip()
+    return llm.chat_text(
+        "passage",
+        system="You are an expert IELTS passage evaluator.",
+        user=eval_prompt,
+    ).strip()
 
 
 def regenerate(passage: str, evaluation: str, prompt: str) -> str:
@@ -298,14 +286,11 @@ Rewrite the passage below by applying all the improvements listed in the evaluat
 {passage}
 
 Output only the rewritten passage."""
-    response = client.chat.completions.create(
-        model=model_config.get("passage"),
-        messages=[
-            {"role": "system", "content": "You are an expert IELTS reading passage writer."},
-            {"role": "user", "content": regen_prompt},
-        ],
-    )
-    return response.choices[0].message.content.strip()
+    return llm.chat_text(
+        "passage",
+        system="You are an expert IELTS reading passage writer.",
+        user=regen_prompt,
+    ).strip()
 
 
 # ── Weight decay ───────────────────────────────────────────────────────────────
@@ -355,16 +340,13 @@ Return ONLY valid JSON:
 
 Words: {json.dumps(words)}"""
 
-    response = create_chat(
-        model="gpt-4o-mini",
-        messages=[
-            {"role": "system", "content": "You are a vocabulary classifier. Return only valid JSON."},
-            {"role": "user", "content": prompt},
-        ],
-        response_format={"type": "json_object"},
+    result = llm.chat_json(
+        "gpt-4o-mini",
+        system="You are a vocabulary classifier. Return only valid JSON.",
+        user=prompt,
         temperature=0.0,
     )
-    return json.loads(response.choices[0].message.content).get("words", [])
+    return result.get("words", [])
 
 
 def _verify_classified_words(classified: list[dict]) -> list[dict]:
@@ -387,16 +369,13 @@ Input: {json.dumps(classified)}
 Return ONLY valid JSON with the accepted words (omit rejected ones):
 {{"words": [{{"word": "...", "pos": "...", "cefr": "...", "domain": <int>}}, ...]}}"""
 
-    response = create_chat(
-        model="gpt-4o-mini",
-        messages=[
-            {"role": "system", "content": "You are a strict vocabulary verifier. Return only valid JSON."},
-            {"role": "user", "content": prompt},
-        ],
-        response_format={"type": "json_object"},
+    result = llm.chat_json(
+        "gpt-4o-mini",
+        system="You are a strict vocabulary verifier. Return only valid JSON.",
+        user=prompt,
         temperature=0.0,
     )
-    return json.loads(response.choices[0].message.content).get("words", [])
+    return result.get("words", [])
 
 
 def insert_new_words(words_conn: sqlite3.Connection, newwords_conn: sqlite3.Connection, passage: str) -> list[int]:

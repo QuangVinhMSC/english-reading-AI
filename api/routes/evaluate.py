@@ -5,8 +5,7 @@ from pathlib import Path
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-import model_config
-from openai_client import create_chat
+import llm
 
 router = APIRouter()
 BASE = Path(__file__).parent.parent.parent
@@ -44,16 +43,12 @@ Return ONLY valid JSON:
 
 For misunderstood_words: list only English vocabulary items (single words or short fixed phrases) from the passage that appear misunderstood or omitted. Exclude grammar concepts and function words."""
 
-    response = create_chat(
-        model=model_config.get("evaluate"),
-        messages=[
-            {"role": "system", "content": "You are an expert IELTS comprehension evaluator. Return only valid JSON."},
-            {"role": "user", "content": prompt},
-        ],
-        response_format={"type": "json_object"},
+    result = llm.chat_json(
+        "evaluate",
+        system="You are an expert IELTS comprehension evaluator. Return only valid JSON.",
+        user=prompt,
         temperature=0.3,
     )
-    result = json.loads(response.choices[0].message.content)
 
     misunderstood = [w.strip().lower() for w in result.get("misunderstood_words", []) if w.strip()]
     if misunderstood:
@@ -109,13 +104,10 @@ Return ONLY valid JSON:
 
 Words: {json.dumps(words)}"""
 
-    response = create_chat(
-        model="gpt-4o-mini",
-        messages=[
-            {"role": "system", "content": "You are a vocabulary classifier. Return only valid JSON."},
-            {"role": "user", "content": prompt},
-        ],
-        response_format={"type": "json_object"},
+    result = llm.chat_json(
+        "gpt-4o-mini",
+        system="You are a vocabulary classifier. Return only valid JSON.",
+        user=prompt,
         temperature=0.0,
     )
-    return json.loads(response.choices[0].message.content).get("words", [])
+    return result.get("words", [])

@@ -7,9 +7,8 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 import drive_sync
-import model_config
+import llm
 from api.routes import passages as passages_state
-from openai_client import create_chat
 
 router = APIRouter()
 
@@ -177,16 +176,13 @@ Return ONLY valid JSON:
 --- PASSAGE ---
 {text}"""
 
-    response = create_chat(
-        model=model_config.get("questions"),
-        messages=[
-            {"role": "system", "content": "You are an expert IELTS question writer. Return only valid JSON."},
-            {"role": "user", "content": prompt},
-        ],
-        response_format={"type": "json_object"},
+    data = llm.chat_json(
+        "questions",
+        system="You are an expert IELTS question writer. Return only valid JSON.",
+        user=prompt,
         temperature=0.4,
     )
-    return _dedupe_main_purpose(json.loads(response.choices[0].message.content))
+    return _dedupe_main_purpose(data)
 
 
 def _dedupe_main_purpose(data: dict) -> dict:
@@ -263,16 +259,13 @@ a verbatim phrase or sentence copied from that paragraph that supports your judg
 Return ONLY valid JSON with one entry per item:
 {{"grades": [{{"index": 1, "correct": true, "reason": "...", "quote": "...verbatim paragraph text..."}}, ...]}}"""
 
-    response = create_chat(
-        model=model_config.get("grading"),
-        messages=[
-            {"role": "system", "content": "You grade answers strictly against the paragraph shown for each one. Return only valid JSON."},
-            {"role": "user", "content": prompt},
-        ],
-        response_format={"type": "json_object"},
+    data = llm.chat_json(
+        "grading",
+        system="You grade answers strictly against the paragraph shown for each one. Return only valid JSON.",
+        user=prompt,
         temperature=0.0,
     )
-    grades = json.loads(response.choices[0].message.content).get("grades", [])
+    grades = data.get("grades", [])
     by_index = {g.get("index"): g for g in grades if isinstance(g, dict)}
     for i, it in enumerate(items):
         g = by_index.get(i + 1, {})

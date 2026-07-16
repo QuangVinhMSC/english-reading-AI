@@ -1,10 +1,7 @@
-import json
-
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-import model_config
-from openai_client import create_chat
+import llm
 
 router = APIRouter()
 
@@ -77,13 +74,9 @@ Return ONLY valid JSON with exactly these two explanation sections:
 
 Do NOT include any vocabulary breakdown or per-word analysis."""
 
-    response = create_chat(
-        model=model_config.get("explain"),
-        messages=[
-            {"role": "system", "content": "You are an expert English-Vietnamese language explainer. Return only valid JSON."},
-            {"role": "user", "content": prompt},
-        ],
-        response_format={"type": "json_object"},
+    return llm.chat_json(
+        "explain",
+        system="You are an expert English-Vietnamese language explainer. Return only valid JSON.",
+        user=prompt,
         temperature=0.3,
     )
-    return json.loads(response.choices[0].message.content)
