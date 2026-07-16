@@ -24,3 +24,6 @@ CV.html
 CV2.pdf
 # Throwaway test screenshots
 test_*.png
+
+# Markdown docs/notes — kept on disk, out of version control
+*.md
